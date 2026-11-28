@@ -1,0 +1,43 @@
+{
+ "version": 1,
+ "entries": [
+  {
+   "name": "skin-detail",
+   "file": "skin-detail.png",
+   "bytes": 2352413,
+   "sha256": "0b90d368f67fb142b06f6b2370d2c31c357bf941ea1162a2d45c518095ce860f",
+   "prompt": "seamless tileable macro photograph of fine skin pores material, neutral warm beige tone, subtle pore pattern, flat even studio lighting, no hair, material study, top-down flat view",
+   "width": 1024,
+   "height": 1024,
+   "steps": 8,
+   "seed": 20261128,
+   "model": "z-image-turbo-sdcpp",
+   "license": "Apache-2.0",
+   "generator": "Z-Image Turbo via omarchy-local-ai (local)",
+   "date": "2026-11-28",
+   "cacheKey": "54f7fa6ca57ace4417cf1ddf",
+   "cached": true
+  },
+  {
+   "name": "skin-detail-512",
+   "file": "skin-detail-512.webp",
+   "bytes": 114440,
+   "sha256": "121ad2a024713938143c9d207decaa486fa5aaf0fa96bbc1c71019fbb30c4875",
+   "prompt": "seamless tileable macro photograph of fine skin pores material, neutral warm beige tone, subtle pore pattern, flat even studio lighting, no hair, material study, top-down flat view",
+   "width": 512,
+   "height": 512,
+   "steps": 8,
+   "seed": 20261128,
+   "model": "z-image-turbo-sdcpp",
+   "license": "Apache-2.0",
+   "generator": "Z-Image Turbo via omarchy-local-ai (local)",
+   "date": "2026-11-28",
+   "source": {
+    "file": "skin-detail.png",
+    "sha256": "0b90d368f67fb142b06f6b2370d2c31c357bf941ea1162a2d45c518095ce860f",
+    "seed": 20261128
+   },
+   "cached": true
+  }
+ ]
+}

@@ -25,6 +25,12 @@ sur le maillage) : le patch découpé à ouverture elliptique laissait un trou e
 des lambeaux. La génitalité est masquée tant que la peau est visible. Les mesures sont
 archivées dans `docs/analyses/anatomie-2026-11-25.json` et vérifiées par `npm run test:anatomie`.
 
+Le grain de peau vient d'une texture de matière générée **en local** par Z-Image Turbo
+(`z-image-turbo-sdcpp`, Apache-2.0, via `omarchy-local-ai`), passe-bas retiré puis
+échantillonnée en triplanaire avec répétition miroir (le maillage n'a aucun UV) :
+`docs/models/male/skin-detail-512.webp` (114 Ko), tracée dans `textures.json`
+(prompt, graine, sha256, modèle).
+
 ### Commandes de navigation
 
 | Action | Souris / clavier | Tactile |

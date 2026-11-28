@@ -72,4 +72,22 @@ for (const layer of order) {
   cursor = at;
 }
 
+
+/* 9. Texture de pores générée en local : livrée, branchée, tracée. */
+import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+const webp = root + 'docs/models/male/skin-detail-512.webp';
+assert.ok(existsSync(webp), 'texture de pores non livrée');
+assert.ok(js.includes('skin-detail-512.webp'), 'texture non branchée dans le viewer');
+assert.ok(js.includes('MirroredRepeatWrapping'), 'échantillonnage miroir absent');
+assert.ok(js.includes('poreH'), 'échantillonnage triplanaire absent');
+assert.ok(js.includes('DataTexture'), 'repli neutre avant chargement absent');
+const manifest = JSON.parse(readFileSync(root + 'docs/models/male/textures.json', 'utf8'));
+const entry = manifest.entries.find((e) => e.file === 'skin-detail-512.webp');
+assert.ok(entry, 'texture absente du manifeste de provenance');
+assert.equal(entry.license, 'Apache-2.0', 'licence non tracée');
+assert.equal(entry.model, 'z-image-turbo-sdcpp', 'modèle non tracé');
+const actual = createHash('sha256').update(readFileSync(webp)).digest('hex');
+assert.equal(entry.sha256, actual, 'sha256 du manifeste ≠ fichier livré');
+
 console.log('PASS peau : rendu, coutures, regard, région génitale, zoom et couches par défaut');

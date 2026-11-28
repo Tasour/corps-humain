@@ -196,18 +196,42 @@ export function initCorpsViewer() {
       return mix(mix(mix(h13(i), h13(i + vec3(1,0,0)), f.x), mix(h13(i + vec3(0,1,0)), h13(i + vec3(1,1,0)), f.x), f.y),
                  mix(mix(h13(i + vec3(0,0,1)), h13(i + vec3(1,0,1)), f.x), mix(h13(i + vec3(0,1,1)), h13(i + vec3(1,1,1)), f.x), f.y), f.z); }
   `;
-  const skinDetail = (material, strength = 0.0022) => {
+  /* Pores réels : une texture de matière générée localement (Z-Image Turbo,
+   * Apache-2.0), haute fréquence passe-bas retiré, échantillonnée en
+   * triplanaire — le maillage n'a aucun UV. D'abord un gris neutre 1×1, puis
+   * la vraie texture remplace l'uniforme quand elle arrive : pas de recompile,
+   * et jamais de noir si le fichier tarde. */
+  const detailUniform = { value: new THREE.DataTexture(new Uint8Array([128]), 1, 1, THREE.RedFormat) };
+  detailUniform.value.needsUpdate = true;
+  const SKIN_POSES = 25.0;                       // tuiles de 4 cm par mètre
+  const SKIN_NOISE_TEX = `
+    uniform sampler2D uDetail;
+    float poreH(vec3 p, vec3 n){
+      vec3 w = pow(abs(n), vec3(4.0)); w /= (w.x + w.y + w.z);
+      return texture2D(uDetail, p.zy * ${SKIN_POSES.toFixed(1)}).r * w.x
+           + texture2D(uDetail, p.xz * ${SKIN_POSES.toFixed(1)}).r * w.y
+           + texture2D(uDetail, p.xy * ${SKIN_POSES.toFixed(1)}).r * w.z;
+    }
+  `;
+  const skinDetail = (material, strength = 0.0022, textured = false) => {
     material.onBeforeCompile = (shader) => {
+      if (textured) shader.uniforms.uDetail = detailUniform;
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;' +
+          (textured ? '\nvarying vec3 vWNrm;' : ''))
         .replace('#include <begin_vertex>',
-          '#include <begin_vertex>\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+          '#include <begin_vertex>\n  vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;' +
+          (textured ? '\n  vWNrm = normalize(mat3(modelMatrix) * objectNormal);' : ''));
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\n' + SKIN_NOISE)
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;' +
+          (textured ? '\nvarying vec3 vWNrm;\n' + SKIN_NOISE + SKIN_NOISE_TEX : '\n' + SKIN_NOISE))
         .replace('#include <color_fragment>', `#include <color_fragment>
           diffuseColor.rgb *= 0.965 + 0.05 * vnoise(vWPos * 26.0);
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.03, 0.97, 0.95),
             0.12 * vnoise(vWPos * 60.0));
+          ${textured ? `
+          float hp = poreH(vWPos, vWNrm);
+          diffuseColor.rgb *= 0.985 + 0.03 * hp;` : ''}
           /* Lèvres : la bouche est à une position fixe du modèle, un masque
            * ellipsoïdal serré suffit ; les joues et le menton restent hors champ. */
           {
@@ -219,13 +243,15 @@ export function initCorpsViewer() {
               0.4 * lip);
           }`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-          roughnessFactor = clamp(roughnessFactor * (0.94 + 0.12 * vnoise(vWPos * 90.0)), 0.04, 1.0);`)
+          roughnessFactor = clamp(roughnessFactor * (0.94 + 0.12 * vnoise(vWPos * 90.0))${textured ? ' * (1.08 - 0.32 * hp)' : ''}, 0.04, 1.0);`)
         .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
         {
           vec3 nW = normalize(normal * mat3(viewMatrix));
           /* Fréquence bornée à ~8 mm : au-delà, l'échantillonnage par pixel
            * transformait les pores en striures verticales (aspect bois). */
-          float h = vnoise(vWPos * 120.0) * 0.65 + vnoise(vWPos * 42.0) * 0.35;
+          ${textured
+            ? `float h = mix(hp, vnoise(vWPos * 120.0) * 0.65 + vnoise(vWPos * 42.0) * 0.35, 0.25);`
+            : `float h = vnoise(vWPos * 120.0) * 0.65 + vnoise(vWPos * 42.0) * 0.35;`}
           vec3 dp1 = dFdx(vWPos); vec3 dp2 = dFdy(vWPos);
           float hx = dFdx(h); float hy = dFdy(h);
           vec3 R1 = cross(dp2, nW); vec3 R2 = cross(nW, dp1);
@@ -241,9 +267,18 @@ export function initCorpsViewer() {
   /* Amplitude volontairement très faible : le maillage est à ~1 cm, un relief
    * de 1 mm sous-échantillonné produit un motif d'écorce. On casse le plastique
    * sans dessiner de motif. */
-  skinDetail(mats.get('skin'), 0.0005);
+  skinDetail(mats.get('skin'), 0.00025, true);
   skinDetail(mats.get('organs'), 0.00022);
   skinDetail(mats.get('muscles'), 0.00028);
+  /* 4 cm par tuile à 512 px : un pore tombe à ~0,3 mm, comme en vrai. */
+  new THREE.TextureLoader().load('./docs/models/male/skin-detail-512.webp', (t) => {
+    t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
+    t.anisotropy = Math.min(4, renderer.capabilities?.getMaxAnisotropy?.() || 1);
+    t.generateMipmaps = true;
+    t.needsUpdate = true;
+    detailUniform.value = t;
+    need = true; wake();
+  });
   let xray = false;
   const xrayButton = document.getElementById('cp-preset-xray');
   const setXray = (on) => {
