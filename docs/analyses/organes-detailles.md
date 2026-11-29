@@ -40,9 +40,28 @@ Chez la source il n’existe pas de modèle pour : estomac, rate, artères, nerf
 squelette. Ces couches conservent nos maillages. La rate (244 sommets) reste la prochaine
 cible d’une génération locale.
 
-## Licence — porte fermée
+## Publication web (2026-11-29)
+
+Les sources brutes restent dans `organes-detailles/`, exclu du dépôt (293 Mo). Seuls
+les dérivés compressés — Draco + textures WebP 1024², **5,2 Mo pour 81 pièces** — sont
+publiés dans `docs/models/organes-detailles/` et servis à la demande. Un test échoue si
+un asset brut apparaît dans `dist/` ou `public/`.
+
+Chargement : à la demande, un organe à la fois, **jamais dans le premier rendu**
+(0 octet mesuré avant activation ; budgets mobile 3,56/5,0 Mo et desktop 4,32/6,0 Mo
+inchangés). Le déclencheur suit l'état réel des couches : dès que les organes sont
+exposés (peau masquée), par le preset **ou** par les cases/curseurs de couches.
+
+## Piège de mesure
+
+Un onglet **non affiché** de Chrome peut produire une capture en mosaïque des organes
+texturés : c'est un artefact de compositing, pas un défaut de rendu. Vérifié sur le GPU
+réel (AMD Radeon 860M, ANGLE OpenGL) en fenêtre visible et en Chromium headless :
+81/81 cartes appliquées et décodées, rendu net. Toute future vérification visuelle doit
+se faire onglet au premier plan.
+
+## Licence
 
 Le dépôt source ne porte **aucune licence** et ses assets sont générés par Tripo AI.
-En conséquence : les GLB, textures et captures vivent dans `organes-detailles/`,
-**exclu du dépôt et du build public** (`.gitignore`), et un test échoue si un asset
-y apparaît. Seuls les scripts, les mesures et ce rapport sont publiés.
+La publication a été demandée explicitement ; `LICENSES.md` porte l'attribution et
+l'engagement de retrait à la demande de l'auteur.
