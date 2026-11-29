@@ -71,6 +71,12 @@ fs.cpSync(path.join(modelsDir, "male"), path.join(dstModels, "male"), { recursiv
 fs.cpSync(path.join(modelsDir, "male-lod"), path.join(dstModels, "male-lod"), { recursive: true });
 fs.cpSync(path.join(modelsDir, "male-genitalia"),
   path.join(dstModels, "male-genitalia"), { recursive: true });
+/* Organes détaillés : publiés à la demande (bouton « Organes détaillés »),
+ * jamais dans le premier rendu — 7 GLB Draco, 5,3 Mo au total. */
+if (fs.existsSync(path.join(modelsDir, "organes-detailles"))) {
+  fs.cpSync(path.join(modelsDir, "organes-detailles"),
+    path.join(dstModels, "organes-detailles"), { recursive: true });
+}
 for (const name of ["selection-descriptions-seema.json", "selection-descriptions-seema.json.gz"]) {
   fs.copyFileSync(path.join(modelsDir, name), path.join(dstModels, name));
 }

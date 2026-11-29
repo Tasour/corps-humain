@@ -44,15 +44,30 @@ test('le recalage est borné et documenté', () => {
   }
 });
 
-test('garde-fou licence : organes-detailles est hors dépôt et hors build', () => {
+test('garde-fou publication : seuls les organes compressés sortent, jamais le dossier brut', () => {
   const ignore = readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
-  assert.match(ignore, /^organes-detailles\/$/m, 'organes-detailles/ doit être ignoré');
+  assert.match(ignore, /^\/organes-detailles\/$/m, 'le dossier de travail /organes-detailles/ doit rester ignoré (ancré à la racine)');
+  /* Décision du propriétaire du 2026-11-29 : les 7 organes compressés sont publiés.
+   * Ce qui ne doit JAMAIS sortir : les sources brutes, les convertis, les transferts
+   * non compressés et les captures. */
+  const INTERDITS = /(sources|convertis|transferts|captures)[\\/]/i;
   for (const dossier of ['dist', 'public']) {
     const d = path.join(ROOT, dossier);
     if (!existsSync(d)) continue;
-    const fichiers = readdirSync(d, { recursive: true }).map(String);
-    const intrus = fichiers.filter(f => /organes-detailles|organes-vedette|tripo/i.test(f));
-    assert.equal(intrus.length, 0, 'asset non licencié dans ' + dossier + ' : ' + intrus.join(', '));
+    const fichiers = readdirSync(d, { recursive: true }).map(f => String(f).replaceAll('\\', '/'));
+    const intrus = fichiers.filter(f => INTERDITS.test(f) || /organes-vedette/i.test(f));
+    assert.equal(intrus.length, 0, 'fichier de travail publié dans ' + dossier + ' : ' + intrus.slice(0, 5).join(', '));
+  }
+  /* Le lot publié doit rester dans le budget annoncé (5,3 Mo mesurés). */
+  const manifeste = path.join(ROOT, 'docs/models/organes-detailles/manifest.json');
+  assert.ok(existsSync(manifeste), 'manifeste des organes publiés absent');
+  const m = JSON.parse(readFileSync(manifeste, 'utf8'));
+  assert.equal(m.organes.length, 7, 'sept organes attendus dans le manifeste');
+  assert.ok(m.totalKo <= 6144, 'lot publié hors budget : ' + m.totalKo + ' Ko (≤ 6144)');
+  for (const o of m.organes) {
+    assert.ok(Number.isFinite(o.octets) && o.octets > 0, 'poids non mesuré : ' + o.organe);
+    assert.ok(o.noms.length >= 3, 'pièces manquantes : ' + o.organe);
+    assert.match(o.sha256, /^[a-f0-9]{64}$/, 'empreinte absente : ' + o.organe);
   }
 });
 

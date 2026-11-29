@@ -1,0 +1,127 @@
+/* Preuve navigateur des organes détaillés publiés : chargement à la demande,
+ * bascule, sélection, retour. Usage : node tests/organes-web.test.mjs
+ * Sert le dépôt sur un port éphémère, pilote Chromium via Playwright. */
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+/* On sert le build (dist) : c'est exactement ce que GitHub Pages publie. */
+const ROOT = new URL('../dist/', import.meta.url).pathname;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary', '.json': 'application/json', '.bin': 'application/octet-stream', '.webp': 'image/webp', '.wasm': 'application/wasm', '.png': 'image/png', '.woff2': 'font/woff2' };
+const serveur = createServer((req, res) => {
+  const url = decodeURIComponent((req.url || '/').split('?')[0]);
+  const f = path.join(ROOT, url === '/' ? 'index.html' : url);
+  if (!existsSync(f) || !path.resolve(f).startsWith(ROOT)) { res.writeHead(404); res.end(); return; }
+  try {
+    res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
+    res.end(readFileSync(f));
+  } catch { res.writeHead(500); res.end(); }
+});
+await new Promise((r) => serveur.listen(0, '127.0.0.1', r));
+const port = serveur.address().port;
+
+const { chromium } = createRequire(path.join(ROOT, '..', 'package.json'))('playwright');
+const navigateur = await chromium.launch({ headless: true });
+const contexte = await navigateur.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' });
+const page = await contexte.newPage();
+const erreurs = [];
+page.on('pageerror', (e) => erreurs.push(String(e)));
+const echecs = [];
+const verifie = (condition, message) => { if (!condition) echecs.push(message); };
+
+try {
+  await page.goto('http://127.0.0.1:' + port + '/index.html?model=male', { waitUntil: 'load' });
+  await page.waitForFunction(() => window.__corps?.maleModel, null, { timeout: 90000 });
+  await page.waitForTimeout(1500);
+
+  /* 1. Budget du premier rendu : les organes détaillés ne doivent pas y être. */
+  const avant = await page.evaluate(() => {
+    let octets = 0;
+    for (const e of performance.getEntriesByType('resource')) if (/organes-detailles/.test(e.name)) octets += e.transferSize || 0;
+    return { octets, actif: !!window.__corps.details?.actif };
+  });
+  verifie(avant.octets === 0, 'un organe détaillé a été chargé avant activation (' + avant.octets + ' o)');
+  verifie(!avant.actif, 'les détails sont actifs alors qu’aucune activation n’a eu lieu');
+
+  /* 2. Activation : 7 organes, pièces visibles, coques masquées.
+   * Le bouton vit dans le panneau « Réglages », fermé par défaut. */
+  await page.click('button[data-panel="reglages"]');
+  await page.waitForSelector('#detail-toggle', { state: 'visible', timeout: 10000 });
+  await page.click('#detail-toggle');
+  await page.waitForFunction(() => window.__corps?.details?.actif === true, null, { timeout: 120000 });
+  const etat = await page.evaluate(() => {
+    const g = window.__corps.maleModel.getObjectByName('organes-detailles');
+    let meshes = 0, noms = new Set();
+    g?.traverse((o) => { if (o.isMesh) { meshes++; noms.add(o.name); } });
+    let masquees = 0;
+    window.__corps.maleModel.traverse((o) => {
+      if (!o.isBatchedMesh) return;
+      const parts = o.userData.parts || {};
+      for (const id of Object.keys(parts)) if (o.getVisibleAt && !o.getVisibleAt(Number(id))) masquees++;
+    });
+    let octets = 0;
+    for (const e of performance.getEntriesByType('resource')) if (/organes-detailles/.test(e.name)) octets += e.transferSize || 0;
+    return { meshes, noms: noms.size, masquees, octets, statut: document.getElementById('detail-status')?.textContent || '' };
+  });
+  verifie(etat.meshes >= 60, 'pièces détaillées insuffisantes : ' + etat.meshes);
+  verifie(etat.masquees >= 60, 'coques non masquées : ' + etat.masquees);
+  verifie(etat.octets > 1e6 && etat.octets < 9e6, 'poids réseau hors budget : ' + Math.round(etat.octets / 1024) + ' Ko');
+
+  /* 3. Sélection d'une pièce détaillée hérite du nom de la structure. */
+  const selection = await page.evaluate(() => {
+    const cible = window.__corps.maleModel.getObjectByName('organes-detailles');
+    /* les noms sont assainis par three : « Left ventricle » → « Leftventricle » */
+    const canon = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/\d+$/, '');
+    let choisi = null;
+    cible?.traverse((o) => { if (!choisi && o.isMesh && /leftventricle/.test(canon(o.name))) choisi = o; });
+    if (!choisi) return null;
+    const nom = choisi.userData.selectionLabel || choisi.name;
+    const entree = choisi.userData.selectionEntry;
+    return { nom, aEntree: !!entree };
+  });
+  verifie(!!selection && selection.nom.length > 3, 'pièce « Left ventricle » absente ou sans nom');
+  verifie(!!selection?.aEntree, 'la pièce détaillée n’a pas hérité de sa fiche de sélection');
+
+  /* 3 bis. Preuve visuelle : capture avec les organes détaillés actifs. */
+  mkdirSync('/tmp/opencode', { recursive: true });
+  /* Preset « Organes » : peau et muscles masqués, organes au premier plan. */
+  await page.click('button[data-panel="reglages"]');
+  await page.waitForTimeout(150);
+  await page.evaluate(() => document.getElementById('cp-preset-organs')?.click());
+  await page.waitForTimeout(900);
+  await page.waitForTimeout(600);
+  await page.evaluate(() => window.__corps.renderNow?.());
+  await page.screenshot({ path: '/tmp/opencode/corps-organes-detailles-actifs.png' });
+
+  /* 4. Désactivation : coques restaurées, groupe retiré. */
+  if (!(await page.isVisible('#detail-toggle'))) {
+    await page.click('button[data-panel="reglages"]');
+    await page.waitForSelector('#detail-toggle', { state: 'visible', timeout: 10000 });
+  }
+  await page.click('#detail-toggle');
+  await page.waitForFunction(() => window.__corps?.details?.actif === false, null, { timeout: 30000 });
+  const apres = await page.evaluate(() => {
+    const g = window.__corps.maleModel.getObjectByName('organes-detailles');
+    let masquees = 0;
+    window.__corps.maleModel.traverse((o) => {
+      if (!o.isBatchedMesh) return;
+      const parts = o.userData.parts || {};
+      for (const id of Object.keys(parts)) if (o.getVisibleAt && !o.getVisibleAt(Number(id))) masquees++;
+    });
+    return { present: !!g, masquees };
+  });
+  verifie(!apres.present, 'le groupe détaillé reste après désactivation');
+  verifie(apres.masquees === 0, 'des coques restent masquées : ' + apres.masquees);
+
+  mkdirSync(path.join('/tmp/opencode'), { recursive: true });
+  await page.screenshot({ path: '/tmp/opencode/corps-organes-detailles.png' });
+  console.log(JSON.stringify({ avant, etat, selection, apres, erreurs: erreurs.slice(0, 3) }, null, 1));
+} finally {
+  await navigateur.close();
+  serveur.close();
+}
+
+if (erreurs.length) { console.log('ERREURS PAGE :', erreurs.slice(0, 3).join(' | ')); process.exit(1); }
+if (echecs.length) { console.log('ÉCHECS :', echecs.join(' | ')); process.exit(1); }
+console.log('PASS organes détaillés (web)');

@@ -409,69 +409,81 @@ async function construireLOD(nbTris) {
   return { pos: Float32Array.from(nouveauxPos), uv: Float32Array.from(nouveauxUV), nrm: Float32Array.from(nouveauxNrm), idx: idxFinal, piece: pieceFinale };
 }
 
-/* Écrivain GLB manuel : structure maîtrisée (pas d'entrelacement surprise),
- * textures WebP embarquées, un maillage + un nœud par étiquette. */
+/* Écrivain GLB manuel, COMPACT : chaque pièce reçoit ses propres tableaux de
+ * sommets (seuls les siens). Sans cela, Draco ré-encode le pool entier
+ * (206 k sommets) pour chaque pièce et le fichier quadruple. */
 function ecrireGlbMaison(lod, chemin) {
   const json = { asset: { version: '2.0', generator: 'organes-transfer (corps-humain)' }, scene: 0, scenes: [{ name: 'scene', nodes: [] }], nodes: [], meshes: [], materials: [], textures: [], images: [], accessors: [], bufferViews: [], buffers: [] };
-  const morceaux = []; /* { donnees (Uint8Array), aligner4 } */
+  const morceaux = [];
   let dec = 0;
-  function pousser(donnees, aligner4 = true) {
+  function pousser(donnees) {
     const bvIndex = json.bufferViews.length;
     json.bufferViews.push({ buffer: 0, byteOffset: dec, byteLength: donnees.byteLength });
     morceaux.push(donnees);
     dec += donnees.byteLength;
-    if (aligner4 && dec % 4) { const pad = 4 - (dec % 4); morceaux.push(new Uint8Array(pad)); dec += pad; }
+    if (dec % 4) { const pad = 4 - (dec % 4); morceaux.push(new Uint8Array(pad)); dec += pad; }
     return bvIndex;
   }
   function accessor(type, composante, compte, bv, minMax) {
-    const i = json.accessors.length;
     const acc = { bufferView: bv, componentType: composante, count: compte, type };
     if (minMax) { acc.min = minMax.min; acc.max = minMax.max; }
-    json.accessors.push(i === undefined ? acc : acc);
-    return i;
+    json.accessors.push(acc);
+    return json.accessors.length - 1;
   }
-  const nVtot = lod.pos.length / 3;
-  const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
-  for (let i = 0; i < nVtot; i++) for (let k = 0; k < 3; k++) { const v = lod.pos[3*i+k]; mn[k] = Math.min(mn[k], v); mx[k] = Math.max(mx[k], v); }
-  const bvPos = pousser(new Uint8Array(lod.pos.buffer, lod.pos.byteOffset, lod.pos.byteLength));
-  const accPos = accessor('VEC3', 5126, nVtot, bvPos, { min: mn, max: mx });
-  let accUV = null, accNrm = null;
-  if (lod.uv.length) accUV = accessor('VEC2', 5126, lod.uv.length / 2, pousser(new Uint8Array(lod.uv.buffer, lod.uv.byteOffset, lod.uv.byteLength)));
-  if (lod.nrm.length) accNrm = accessor('VEC3', 5126, lod.nrm.length / 3, pousser(new Uint8Array(lod.nrm.buffer, lod.nrm.byteOffset, lod.nrm.byteLength)));
-  /* textures : albedo, normale seulement si le modèle en a une */
+  /* matériau + textures une seule fois */
   const matPbr = { baseColorTexture: { index: 0 }, metallicFactor: 0, roughnessFactor: 0.55 };
-  json.materials.push({ name: 'peau-organe', doubleSided: true, pbrMetallicRoughness: matPbr });
+  json.materials.push({ name: 'organe-detaille', doubleSided: true, pbrMetallicRoughness: matPbr });
   for (const slot of [slotsMat.baseColorTexture, slotsMat.normalTexture]) {
     if (slot === undefined) continue;
     const img = texSource[slot];
     const bv = pousser(new Uint8Array(img.image));
     json.images.push({ bufferView: bv, mimeType: img.mime });
     json.textures.push({ source: json.images.length - 1 });
-    if (json.textures.length === 2) matPbr.normalTexture = { index: 1 };
+    if (json.textures.length === 2) json.materials[0].normalTexture = { index: 1 }; /* normalTexture vit sur le matériau, pas sur pbrMetallicRoughness */
   }
-  { const h = new Map(); for (const v of lod.piece) h.set(v, (h.get(v) || 0) + 1); console.log('[diag] historique lod.piece :', JSON.stringify([...h.entries()].sort((a,b)=>a[0]-b[0])), '| total', lod.piece.length); }
+  const resume = [];
   for (let l = 0; l < etiq.length; l++) {
     const tris = [];
     for (let t = 0; t < lod.piece.length; t++) if (lod.piece[t] === l) tris.push(t);
-    if (!tris.length) continue;
-    const idx = new Uint32Array(tris.length * 3);
-    for (let i = 0; i < tris.length; i++) { idx[3*i] = lod.idx[3*tris[i]]; idx[3*i+1] = lod.idx[3*tris[i]+1]; idx[3*i+2] = lod.idx[3*tris[i]+2]; }
-    const bvIdx = pousser(new Uint8Array(idx.buffer, idx.byteOffset, idx.byteLength));
-    const accIdx = accessor('SCALAR', 5125, idx.length, bvIdx);
-    const prim = { attributes: { POSITION: accPos, indices: accIdx, mode: 4 }, material: 0, mode: 4 };
-    prim.attributes = { POSITION: accPos };
-    if (accUV !== null) prim.attributes.TEXCOORD_0 = accUV;
-    if (accNrm !== null) prim.attributes.NORMAL = accNrm;
-    prim.indices = accIdx;
+    if (!tris.length) { resume.push({ nom: etiq[l], tris: 0 }); continue; }
+    /* compactage local : index source -> index local */
+    const local = new Map();
+    const pos = [], uv = [], nrm = [], idx = new Uint32Array(tris.length * 3);
+    const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    let k = 0;
+    for (const t of tris) {
+      for (let s2 = 0; s2 < 3; s2++) {
+        const v = lod.idx[3 * t + s2];
+        let li = local.get(v);
+        if (li === undefined) {
+          li = local.size; local.set(v, li);
+          const x = lod.pos[3 * v], y = lod.pos[3 * v + 1], z = lod.pos[3 * v + 2];
+          pos.push(x, y, z);
+          mn[0] = Math.min(mn[0], x); mn[1] = Math.min(mn[1], y); mn[2] = Math.min(mn[2], z);
+          mx[0] = Math.max(mx[0], x); mx[1] = Math.max(mx[1], y); mx[2] = Math.max(mx[2], z);
+          if (lod.uv.length) uv.push(lod.uv[2 * v], lod.uv[2 * v + 1]);
+          if (lod.nrm.length) nrm.push(lod.nrm[3 * v], lod.nrm[3 * v + 1], lod.nrm[3 * v + 2]);
+        }
+        idx[k++] = li;
+      }
+    }
+    const posF = new Float32Array(pos);
+    const bvPos = pousser(new Uint8Array(posF.buffer));
+    const accPos = accessor('VEC3', 5126, posF.length / 3, bvPos, { min: mn, max: mx });
+    const attributes = { POSITION: accPos };
+    if (uv.length) { const a = new Float32Array(uv); attributes.TEXCOORD_0 = accessor('VEC2', 5126, a.length / 2, pousser(new Uint8Array(a.buffer))); }
+    if (nrm.length) { const a = new Float32Array(nrm); attributes.NORMAL = accessor('VEC3', 5126, a.length / 3, pousser(new Uint8Array(a.buffer))); }
+    const accIdx = accessor('SCALAR', 5125, idx.length, pousser(new Uint8Array(idx.buffer)));
     const meshIndex = json.meshes.length;
-    json.meshes.push({ name: etiq[l], primitives: [prim] });
+    json.meshes.push({ name: etiq[l], primitives: [{ attributes, indices: accIdx, material: 0, mode: 4 }] });
     json.nodes.push({ name: etiq[l], mesh: meshIndex });
     json.scenes[0].nodes.push(json.nodes.length - 1);
+    resume.push({ nom: etiq[l], tris: tris.length, sommets: posF.length / 3 });
   }
   json.buffers.push({ byteLength: dec });
   const jsonB = Buffer.from(JSON.stringify(json), 'utf8');
   const pad2 = (4 - (jsonB.length % 4)) % 4;
-  const bin = Buffer.concat(morceaux.map(m => Buffer.from(m.buffer, m.byteOffset, m.byteLength)));
+  const bin = Buffer.concat(morceaux.map((m) => Buffer.from(m.buffer, m.byteOffset, m.byteLength)));
   const padBin = (4 - (bin.length % 4)) % 4;
   const total = 12 + 8 + jsonB.length + pad2 + 8 + bin.length + padBin;
   const glb = Buffer.alloc(total);
@@ -482,7 +494,7 @@ function ecrireGlbMaison(lod, chemin) {
   glb.writeUInt32LE(bin.length + padBin, o); glb.writeUInt32LE(0x004E4942, o + 4);
   bin.copy(glb, o + 8); for (let i = 0; i < padBin; i++) glb[o + 8 + bin.length + i] = 0;
   writeFileSync(chemin, glb);
-  return etiq.map((n, l) => ({ nom: n, tris: lod.piece.reduce((a, x) => a + (x === l ? 1 : 0), 0) }));
+  return resume;
 }
 
 /* aires par pièce (pré-décimation) pour A5 */

@@ -486,3 +486,21 @@ Résultats mesurés, sans arrondi flatteur : [`docs/analyses/organes-detailles.m
 > **Licence** : les assets sources ne déclarent aucune licence (générés par Tripo AI).
 > Ils vivent dans `organes-detailles/`, exclu du dépôt et du build public ; un test
 > échoue si l'un d'eux y apparaît. Voir `LICENSES.md`.
+
+### Organes détaillés (publiés)
+
+Le bouton **« Organes détaillés »** (panneau Réglages) charge à la demande sept organes
+maillés finement — cœur, poumons, cerveau, foie, reins, intestin, pancréas — découpés
+selon nos noms de structures : 81 pièces nommées, textures 1024, Draco, **5,3 Mo au
+total**, jamais comptés dans le premier rendu (3,56 Mo mobile inchangé).
+
+```bash
+npm run organes:transfer -- --organe=coeur   # pipeline (recalage + découpe)
+npm run organes:verifie -- --organe=coeur    # gates mesures
+npm run organes:publier                      # Draco + WebP 1024 -> docs/models/organes-detailles
+npm run test:organes                         # rapports, budget, etancheite des sources
+npm run test:organes-web                     # preuve navigateur (apres un build)
+```
+
+Attribution : modèles 3D de [thebuggeddev/anatomy](https://github.com/thebuggeddev/anatomy)
+(générés par Tripo AI), licence non déclarée par l'auteur — voir `LICENSES.md`.

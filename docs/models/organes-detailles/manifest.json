@@ -1,0 +1,227 @@
+{
+  "genere": "2026-11-29T03:53:35.679Z",
+  "source": "thebuggeddev/anatomy (Tripo AI) — licence à établir",
+  "organes": [
+    {
+      "organe": "reins",
+      "fichier": "organes-detailles/reins.glb",
+      "octets": 679972,
+      "ko": 664,
+      "triangles": 150000,
+      "pieces": 8,
+      "noms": [
+        "Kidney.l",
+        "Kidney.r",
+        "Renal pelvis.l",
+        "Renal pelvis.r",
+        "Ureter.l",
+        "Ureter.r",
+        "Suprarenal gland.l",
+        "Suprarenal gland.r"
+      ],
+      "textures": [
+        {
+          "mime": "image/webp",
+          "octets": 78136
+        },
+        {
+          "mime": "image/webp",
+          "octets": 9948
+        }
+      ],
+      "sha256": "4c6b8b8ebb23386537f9508f25769ecb4dfd8768f19ad0bf2874723d32aa27ef"
+    },
+    {
+      "organe": "coeur",
+      "fichier": "organes-detailles/coeur.glb",
+      "octets": 770344,
+      "ko": 752.3,
+      "triangles": 150000,
+      "pieces": 15,
+      "noms": [
+        "Inferior leaflet of right atrioventricular valve",
+        "Septal leaflet of right atrioventricular valve",
+        "Posterior leaflet of left atrioventricular valve",
+        "Left coronary leaflet",
+        "Non-coronary leaflet",
+        "Right coronary leaflet",
+        "Anterior semilunar leaflet of pulmonary valve",
+        "Left semilunar leaflet of pulmonary valve",
+        "Right semilunar leaflet of pulmonary valve",
+        "Right atrium",
+        "Inferior papillary muscle of right ventricle",
+        "Anterior papillary muscle of right ventricle",
+        "Right ventricle",
+        "Left atrium",
+        "Left ventricle"
+      ],
+      "textures": [
+        {
+          "mime": "image/webp",
+          "octets": 98796
+        },
+        {
+          "mime": "image/webp",
+          "octets": 39006
+        }
+      ],
+      "sha256": "11c84a220053e77f996031d8e427053e6367566dac5665fbf0733f3cca5ea4a9"
+    },
+    {
+      "organe": "foie",
+      "fichier": "organes-detailles/foie.glb",
+      "octets": 931756,
+      "ko": 909.9,
+      "triangles": 150000,
+      "pieces": 9,
+      "noms": [
+        "Left posterior lateral segment of liver (II)",
+        "Left anterior lateral segment of liver (III)",
+        "Left medial segment of liver (IV)",
+        "Anterior medial segment of liver (V)",
+        "Anterior lateral segment of liver (VI)",
+        "Posterior lateral segment of liver (VII)",
+        "Posterior segment of liver (I)",
+        "Posterior medial segment of liver (VIII)",
+        "Liver"
+      ],
+      "textures": [
+        {
+          "mime": "image/webp",
+          "octets": 175104
+        }
+      ],
+      "sha256": "eaec1a70c4ca436709efc4ba1690aef04fd192bfdf1d5edb7955e0927ad54ab3"
+    },
+    {
+      "organe": "poumons",
+      "fichier": "organes-detailles/poumons.glb",
+      "octets": 807880,
+      "ko": 788.9,
+      "triangles": 150000,
+      "pieces": 32,
+      "noms": [
+        "Superior segmental bronchus of right lung (BVI)",
+        "Lateral segmental bronchus of right lung (BIV)",
+        "Posterior basal segmental bronchus of right lung (BX)",
+        "Medial basal segmental bronchus of right lung",
+        "Lateral basal segmental bronchus of right lung (BIX)",
+        "Anterior basal segmental bronchus of right lung (BVIII)",
+        "Left superior lobar bronchus",
+        "Apicoposterior segmental bronchus of left lung (BI+BII)",
+        "Anterior segmental bronchus of left lung (BIII)",
+        "Superior lingular segmental bronchus of left lung (BIV)",
+        "Inferior lingular segmental bronchus of left lung (BV)",
+        "Superior segmental bronchus of left lung (BVI)",
+        "Medial basal segmental bronchus of left lung (BVII)",
+        "Anterior basal segmental bronchus of left lung (BVIII)",
+        "Left inferior lobar bronchus",
+        "Lateral basal segmental bronchus of left lung",
+        "Left main bronchus",
+        "Anterior segmental bronchus of right lung (BIII)",
+        "Apical segmental bronchus of right lung (BI)",
+        "Posterior segmental bronchus of right lung (BII)",
+        "Right superior lobar bronchus",
+        "Right main bronchus",
+        "Superior lobe of right lung",
+        "Middle lobe of right lung",
+        "Inferior lobe of right lung",
+        "Superior lobe of left lung",
+        "Inferior lobe of left lung",
+        "Middle lobar bronchus",
+        "Intermediate bronchus",
+        "Medial segmental bronchus of right lung (BV)",
+        "Posterior basal segmental bronchus of left lung (BX)",
+        "(Anteromedial basal segmental bronchus of left lung)"
+      ],
+      "textures": [
+        {
+          "mime": "image/webp",
+          "octets": 104564
+        },
+        {
+          "mime": "image/webp",
+          "octets": 63268
+        }
+      ],
+      "sha256": "7864f50a166e737b13f27660d57a12e10f1801fedd092447e97622ef65fc57b8"
+    },
+    {
+      "organe": "cerveau",
+      "fichier": "organes-detailles/cerveau.glb",
+      "octets": 748484,
+      "ko": 730.9,
+      "triangles": 150000,
+      "pieces": 7,
+      "noms": [
+        "Medial occipitotemporal gyrus (Parahippocampal*)",
+        "Corpus callosum",
+        "Midbrain",
+        "Pons",
+        "Medulla oblongata",
+        "Tonsil of cerebellum",
+        "Superior cerebellar peduncle"
+      ],
+      "textures": [
+        {
+          "mime": "image/webp",
+          "octets": 96324
+        },
+        {
+          "mime": "image/webp",
+          "octets": 54866
+        }
+      ],
+      "sha256": "fd9f58a42d2320f4a4cc87dc72e59f364a7f934eecb454f02ea4e094fe88502d"
+    },
+    {
+      "organe": "intestin",
+      "fichier": "organes-detailles/intestin.glb",
+      "octets": 670908,
+      "ko": 655.2,
+      "triangles": 150000,
+      "pieces": 7,
+      "noms": [
+        "Duodenum",
+        "Jejunum",
+        "Vermiform appendix",
+        "Sigmoid colon",
+        "Ascending colon",
+        "Descending colon",
+        "Transverse colon"
+      ],
+      "textures": [
+        {
+          "mime": "image/webp",
+          "octets": 67160
+        }
+      ],
+      "sha256": "8fc0b8b6ef827c8e020c10e14576a929570ea40bb907ef6d0dce754e8b69b231"
+    },
+    {
+      "organe": "pancréas",
+      "fichier": "organes-detailles/pancréas.glb",
+      "octets": 822756,
+      "ko": 803.5,
+      "triangles": 150000,
+      "pieces": 3,
+      "noms": [
+        "Pancreatic duct",
+        "Accessory pancreatic duct",
+        "Pancreas"
+      ],
+      "textures": [
+        {
+          "mime": "image/webp",
+          "octets": 135892
+        },
+        {
+          "mime": "image/webp",
+          "octets": 145186
+        }
+      ],
+      "sha256": "b883b4ea8d738f267da2b2de94727791196e932d480b003d9f0dc76f16b66996"
+    }
+  ],
+  "totalKo": 5304.7
+}

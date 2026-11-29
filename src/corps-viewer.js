@@ -1951,6 +1951,139 @@ export function initCorpsViewer() {
     document.getElementById(id).addEventListener('click', () => setPreset(kind));
   }
   document.getElementById('quality-retry')?.addEventListener('click', () => upgradeToMax());
+  /* ---- Organes détaillés (2026-11-29) ----
+   * Sept organes publiés disposent d'un maillage détaillé découpé selon NOS
+   * noms de structures. Ils ne remplacent pas les coques : on masque les
+   * instances de même nom dans les lots et on affiche les pièces détaillées,
+   * dont le userData de sélection est recopié depuis la coque. Chargement à la
+   * demande, un organe à la fois, jamais dans le premier rendu. */
+  const DETAIL_BASE = './docs/models/organes-detailles/';
+  const detailChargeur = new GLTFLoader();
+  detailChargeur.setDRACOLoader(draco);
+  let detailGroup = null;
+  let detailActif = false;
+  let detailEnCours = false;
+  const detailCache = new Map();
+  const detailMasques = new Map();
+  const setDetailStatut = (texte, etat) => {
+    const el = document.getElementById('detail-status');
+    if (!el) return;
+    el.textContent = texte;
+    if (etat) el.dataset.state = etat; else delete el.dataset.state;
+  };
+  /* three assainit les noms au chargement (« Kidney.l » → « Kidneyl »,
+   * « Frontal region.001 » → « Frontal_region001 ») : la correspondance entre
+   * pièces détaillées et coques se fait sur une forme canonique. */
+  const cleNom = (nom) => String(nom || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/\d+$/, '');
+  const metaParNom = () => {
+    const map = new Map();
+    for (const corps of activeBodies()) {
+      corps.traverse((o) => {
+        if (!o.isBatchedMesh) return;
+        const parts = o.userData.parts || {};
+        for (const id of Object.keys(parts)) {
+          const part = parts[id];
+          const cle = cleNom(part?.name);
+          if (cle && !map.has(cle)) map.set(cle, part.userData);
+        }
+      });
+    }
+    return map;
+  };
+  function chargerOrgane(organe) {
+    if (detailCache.has(organe)) return Promise.resolve(detailCache.get(organe));
+    return new Promise((resolve, reject) => {
+      detailChargeur.load(DETAIL_BASE + organe + '.glb', (gltf) => {
+        const metas = metaParNom();
+        const groupe = new THREE.Group();
+        groupe.name = 'detail-' + organe;
+        gltf.scene.traverse((o) => {
+          if (!o.isMesh) return;
+          const meta = metas.get(cleNom(o.name));
+          if (meta) {
+            o.userData.selectionId = meta.selectionId;
+            o.userData.selectionSource = meta.selectionSource;
+            o.userData.selectionLabel = meta.selectionLabel;
+            o.userData.selectionEntry = meta.selectionEntry;
+          }
+          o.userData.layer = 'organs';
+          o.userData.organeDetaille = organe;
+          o.renderOrder = RENDER_ORDER.organs ?? 1;
+          if (o.material) { o.material.metalness = 0; o.material.roughness = 0.62; o.material.side = THREE.DoubleSide; }
+        });
+        groupe.add(gltf.scene);
+        detailCache.set(organe, groupe);
+        resolve(groupe);
+      }, undefined, reject);
+    });
+  }
+  function masquerCoques(noms) {
+    for (const corps of activeBodies()) {
+      corps.traverse((o) => {
+        if (!o.isBatchedMesh) return;
+        const parts = o.userData.parts || {};
+        for (const id of Object.keys(parts)) {
+          const part = parts[id];
+          if (!part?.name || !noms.has(cleNom(part.name))) continue;
+          const liste = detailMasques.get(o) || [];
+          liste.push(Number(id));
+          detailMasques.set(o, liste);
+          o.setVisibleAt(Number(id), false);
+        }
+      });
+    }
+  }
+  function restaurerCoques() {
+    for (const [batch, ids] of detailMasques) for (const id of ids) batch.setVisibleAt(id, true);
+    detailMasques.clear();
+  }
+  async function activerDetails() {
+    if (detailActif || detailEnCours) return;
+    detailEnCours = true;
+    detailActif = true;
+    const bouton = document.getElementById('detail-toggle');
+    if (bouton) bouton.setAttribute('aria-pressed', 'true');
+    try {
+      const manifeste = await (await fetch(DETAIL_BASE + 'manifest.json')).json();
+      if (!detailGroup) detailGroup = new THREE.Group();
+      detailGroup.name = 'organes-detailles';
+      const modele = modelCache.get('male');
+      if (modele && detailGroup.parent !== modele) modele.add(detailGroup);
+      let octets = 0;
+      for (const entree of manifeste.organes) {
+        setDetailStatut('Chargement ' + entree.organe + '…', 'chargement');
+        const groupe = await chargerOrgane(entree.organe);
+        if (!groupe.parent) detailGroup.add(groupe);
+        masquerCoques(new Set(entree.noms.map(cleNom)));
+        octets += entree.octets;
+        setDetailStatut(entree.organe + ' chargé (' + Math.round(octets / 1024) + ' Ko)', 'chargement');
+        need = true; wake();
+      }
+      setDetailStatut(manifeste.organes.length + ' organes détaillés · ' + (manifeste.totalKo / 1024).toFixed(1) + ' Mo', 'actif');
+      if (window.__corps) window.__corps.details = { actif: true, organes: manifeste.organes.map((o) => o.organe) };
+    } catch (error) {
+      detailActif = false;
+      if (bouton) bouton.setAttribute('aria-pressed', 'false');
+      setDetailStatut('Indisponible : ' + (error?.message || 'erreur de chargement'), 'erreur');
+      console.warn('Organes détaillés indisponibles :', error?.message || error);
+    } finally {
+      detailEnCours = false;
+      need = true; wake();
+    }
+  }
+  function desactiverDetails() {
+    detailActif = false;
+    const bouton = document.getElementById('detail-toggle');
+    if (bouton) bouton.setAttribute('aria-pressed', 'false');
+    restaurerCoques();
+    if (detailGroup?.parent) detailGroup.parent.remove(detailGroup);
+    setDetailStatut('Chargés à la demande, un organe à la fois');
+    if (window.__corps) window.__corps.details = { actif: false };
+    need = true; wake();
+  }
+  document.getElementById('detail-toggle')?.addEventListener('click', () => {
+    if (detailActif) desactiverDetails(); else activerDetails();
+  });
   document.getElementById('zoom-in')?.addEventListener('click', () => zoomBy(1.35));
   document.getElementById('zoom-out')?.addEventListener('click', () => zoomBy(1 / 1.35));
   window.addEventListener('resize', () => { resize(); need = true; wake(); });

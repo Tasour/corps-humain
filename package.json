@@ -99,7 +99,9 @@
     "organes:verifie": "node scripts/organes-verifie.mjs",
     "organes:captures": "node scripts/organes-captures.mjs",
     "organes:rapport": "node scripts/organes-rapport.mjs",
-    "test:organes": "node --test tests/organes-transfer.test.mjs"
+    "test:organes": "node --test tests/organes-transfer.test.mjs",
+    "organes:publier": "node scripts/organes-publier.mjs",
+    "test:organes-web": "node tests/organes-web.test.mjs"
   },
   "dependencies": {
     "camera-controls": "^3.1.2",

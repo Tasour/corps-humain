@@ -176,11 +176,17 @@
 - Licence : **aucune licence déclarée** dans le dépôt source (pas de fichier
   `LICENSE`, README sans mention, GitHub renvoie `license: undefined`) → statut
   **« à établir »**, publication **suspendue**.
-- Conséquence appliquée : les GLB, textures converties, captures de rendu et rapports
-  binaires vivent dans `organes-detailles/`, **exclu du dépôt et du build public**.
-  Seuls les scripts de transfert, les mesures JSON et la documentation sont publiés.
-- Un test (`tests/organes-transfer.test.mjs`) échoue si un asset de ce dossier
-  apparaît dans `dist/` ou `public/`, et si cette section disparaît.
-- Routes ouvertes : (A) conserver en privé, (B) demande d'autorisation au dépôt source,
-  (C) régénérer les mêmes organes avec nos propres moyens et une licence claire.
+- Conséquence appliquée : les GLB sources, textures converties et captures de rendu
+  vivent dans `organes-detailles/`, **exclu du dépôt**.
+- **Décision du propriétaire (2026-11-29)** : publication assumée sur le site, avec
+  attribution et retrait immédiat si l'auteur le demande. Les 7 organes compressés
+  (Draco + WebP 1024, 5,3 Mo au total) sont donc servis depuis
+  `docs/models/organes-detailles/`, **uniquement après activation du bouton
+  « Organes détaillés »** — jamais dans le premier rendu (3,56 Mo mobile inchangé,
+  vérifié par `tests/organes-web.test.mjs`).
+- Attribution publiée : « Modèles 3D : github.com/thebuggeddev/anatomy — générés par
+  Tripo AI — licence non déclarée par l'auteur ; contact ouvert pour attribution ou
+  retrait. »
+- Un test (`tests/organes-transfer.test.mjs`) échoue si le dossier source
+  `organes-detailles/` fuit dans `dist/` ou `public/`, et si cette section disparaît.
 - Consulté le : 2026-11-29.
