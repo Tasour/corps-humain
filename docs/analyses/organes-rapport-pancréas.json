@@ -1,0 +1,88 @@
+{
+  "organe": "pancréas",
+  "date": "2026-11-29T03:09:46.194Z",
+  "recalage": {
+    "chamferRMS_mm": 7.84,
+    "p50_mm": 5.83,
+    "p95_mm": 14.59,
+    "max_mm": 19.09,
+    "echelle": 0.12527
+  },
+  "source": {
+    "repo": "thebuggeddev/anatomy",
+    "commit": "8c0e6f32",
+    "fichier": "pancreas.glb",
+    "sha256": "e5213bf8ed66e8ed4eb2a9d1c7a6922fb926eac85de8c5979e780ca1abcaf1c3"
+  },
+  "licence": "à établir (repo sans LICENSE, assets Tripo AI) — publication suspendue",
+  "lod0": {
+    "fichier": "pancréas-lod0.glb",
+    "ko": 10101.5,
+    "sha256": "90e14e1ef5f706782be718d7bbbf73b9725abd59a0454ff81a754770f5979bff"
+  },
+  "lod1": {
+    "fichier": "pancréas-lod1.glb",
+    "ko": 9046.8,
+    "sha256": "98add08555058cfd09919ff1c62999d246444d82ef567d4b0282eb4fd8875677"
+  },
+  "pieces": [
+    {
+      "nom": "Pancreatic duct",
+      "airePiece_cm2": 6.2,
+      "aireCoque_cm2": 11.3,
+      "ratioAire": 0.55,
+      "hausdorffPieceVersCoque_mm": 10.8,
+      "hausdorffCoqueVersPiece_mm": 30.5,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 21,
+        "y": 8.5,
+        "z": -12.4
+      },
+      "couverture": 65.8,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Accessory pancreatic duct",
+      "airePiece_cm2": 5.9,
+      "aireCoque_cm2": 3.8,
+      "ratioAire": 1.53,
+      "hausdorffPieceVersCoque_mm": 17.4,
+      "hausdorffCoqueVersPiece_mm": 19,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 5.7,
+        "y": -2.7,
+        "z": 14.4
+      },
+      "couverture": 78.2,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Pancreas",
+      "airePiece_cm2": 153,
+      "aireCoque_cm2": 123.3,
+      "ratioAire": 1.24,
+      "hausdorffPieceVersCoque_mm": 17.2,
+      "hausdorffCoqueVersPiece_mm": 16.4,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -9.8,
+        "y": -6.5,
+        "z": 3.2
+      },
+      "couverture": 99.5,
+      "coteOK": true,
+      "couvertureOK": true
+    }
+  ],
+  "gates": {
+    "piecesVides": [],
+    "chirality": true,
+    "couverturePartielle": [
+      "Pancreatic duct"
+    ]
+  }
+}

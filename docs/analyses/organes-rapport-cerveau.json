@@ -1,0 +1,158 @@
+{
+  "organe": "cerveau",
+  "date": "2026-11-29T03:09:45.529Z",
+  "recalage": {
+    "chamferRMS_mm": 9.38,
+    "p50_mm": 7.54,
+    "p95_mm": 16.51,
+    "max_mm": 21.46,
+    "echelle": 0.09361
+  },
+  "source": {
+    "repo": "thebuggeddev/anatomy",
+    "commit": "8c0e6f32",
+    "fichier": "brain.glb",
+    "sha256": "2cd5e7178f1e5de707bb97c2c06f6c34fb5aaad28132445c0afcb4f0fd67c811"
+  },
+  "licence": "à établir (repo sans LICENSE, assets Tripo AI) — publication suspendue",
+  "lod0": {
+    "fichier": "cerveau-lod0.glb",
+    "ko": 8574.6,
+    "sha256": "a70f58e44ec9d6cbd4e25832d8ec76fd9393e8394bff2c4b676061b432ab6df3"
+  },
+  "lod1": {
+    "fichier": "cerveau-lod1.glb",
+    "ko": 7519.9,
+    "sha256": "347979d1a6400fc7decb91c4ae9f66b26b2161112647544674cd57fbd98886f1"
+  },
+  "pieces": [
+    {
+      "nom": "Medial occipitotemporal gyrus (Parahippocampal*)",
+      "airePiece_cm2": 95.8,
+      "aireCoque_cm2": 38.7,
+      "ratioAire": 2.48,
+      "hausdorffPieceVersCoque_mm": 60.1,
+      "hausdorffCoqueVersPiece_mm": 18.3,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -35.2,
+        "y": 1.4,
+        "z": -3.6
+      },
+      "couverture": 99.5,
+      "coteOK": false,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Corpus callosum",
+      "airePiece_cm2": 29.4,
+      "aireCoque_cm2": 93.9,
+      "ratioAire": 0.31,
+      "hausdorffPieceVersCoque_mm": 20.1,
+      "hausdorffCoqueVersPiece_mm": 31.5,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -1.3,
+        "y": -16.5,
+        "z": -10.9
+      },
+      "couverture": 42.7,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Midbrain",
+      "airePiece_cm2": 15.9,
+      "aireCoque_cm2": 15.1,
+      "ratioAire": 1.05,
+      "hausdorffPieceVersCoque_mm": 23.2,
+      "hausdorffCoqueVersPiece_mm": 28.3,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 5.4,
+        "y": 15.7,
+        "z": 4.8
+      },
+      "couverture": 36,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Pons",
+      "airePiece_cm2": 29.5,
+      "aireCoque_cm2": 28.3,
+      "ratioAire": 1.04,
+      "hausdorffPieceVersCoque_mm": 37,
+      "hausdorffCoqueVersPiece_mm": 24.2,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 8.7,
+        "y": -4.9,
+        "z": 15.6
+      },
+      "couverture": 70.2,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Medulla oblongata",
+      "airePiece_cm2": 24.2,
+      "aireCoque_cm2": 20.6,
+      "ratioAire": 1.18,
+      "hausdorffPieceVersCoque_mm": 24.1,
+      "hausdorffCoqueVersPiece_mm": 17.9,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -3.4,
+        "y": -3.2,
+        "z": 6.6
+      },
+      "couverture": 93.5,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Tonsil of cerebellum",
+      "airePiece_cm2": 41,
+      "aireCoque_cm2": 12.7,
+      "ratioAire": 3.22,
+      "hausdorffPieceVersCoque_mm": 42.2,
+      "hausdorffCoqueVersPiece_mm": 14.8,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -11.7,
+        "y": -0.6,
+        "z": -2.6
+      },
+      "couverture": 100,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Superior cerebellar peduncle",
+      "airePiece_cm2": 17.3,
+      "aireCoque_cm2": 7.4,
+      "ratioAire": 2.33,
+      "hausdorffPieceVersCoque_mm": 33.2,
+      "hausdorffCoqueVersPiece_mm": 35.9,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -10.9,
+        "y": -0.1,
+        "z": -20
+      },
+      "couverture": 10.5,
+      "coteOK": true,
+      "couvertureOK": false
+    }
+  ],
+  "gates": {
+    "piecesVides": [],
+    "chirality": false,
+    "couverturePartielle": [
+      "Corpus callosum",
+      "Midbrain",
+      "Superior cerebellar peduncle"
+    ]
+  }
+}

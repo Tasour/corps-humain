@@ -14,3 +14,6 @@ wasm/*/target/
 __pycache__/
 
 .cache/
+
+# Organes détaillés : assets Tripo sans licence établie — jamais publiés (PLAN-ORGANES-DETAILLES §7)
+organes-detailles/

@@ -1,0 +1,158 @@
+{
+  "organe": "intestin",
+  "date": "2026-11-29T03:09:45.962Z",
+  "recalage": {
+    "chamferRMS_mm": 16.6,
+    "p50_mm": 9.7,
+    "p95_mm": 32.55,
+    "max_mm": 60.91,
+    "echelle": 0.30505
+  },
+  "source": {
+    "repo": "thebuggeddev/anatomy",
+    "commit": "8c0e6f32",
+    "fichier": "intestine.glb",
+    "sha256": "d4423ba0c8f08ac7652396e2530482f874e4964a9c3f1b71440f0493048bea26"
+  },
+  "licence": "à établir (repo sans LICENSE, assets Tripo AI) — publication suspendue",
+  "lod0": {
+    "fichier": "intestin-lod0.glb",
+    "ko": 7400.2,
+    "sha256": "df6df183a7cbf52f236474b09f7c978756144f48f72e25086372daeb2fa55b8d"
+  },
+  "lod1": {
+    "fichier": "intestin-lod1.glb",
+    "ko": 6345.5,
+    "sha256": "96d7cb9fdd6cc051ac87b00b69df7b46e851f2352429fc2195c9955408104bce"
+  },
+  "pieces": [
+    {
+      "nom": "Duodenum",
+      "airePiece_cm2": 82.3,
+      "aireCoque_cm2": 142.6,
+      "ratioAire": 0.58,
+      "hausdorffPieceVersCoque_mm": 69.6,
+      "hausdorffCoqueVersPiece_mm": 67.9,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 10.9,
+        "y": -37.4,
+        "z": -19.6
+      },
+      "couverture": 47.5,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Jejunum",
+      "airePiece_cm2": 765.4,
+      "aireCoque_cm2": 1095.8,
+      "ratioAire": 0.7,
+      "hausdorffPieceVersCoque_mm": 41.7,
+      "hausdorffCoqueVersPiece_mm": 30.2,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -5.8,
+        "y": 5.3,
+        "z": -2
+      },
+      "couverture": 95.8,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Vermiform appendix",
+      "airePiece_cm2": 84.2,
+      "aireCoque_cm2": 23.2,
+      "ratioAire": 3.63,
+      "hausdorffPieceVersCoque_mm": 60.1,
+      "hausdorffCoqueVersPiece_mm": 11.3,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 16.7,
+        "y": 6.5,
+        "z": -7.8
+      },
+      "couverture": 100,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Sigmoid colon",
+      "airePiece_cm2": 43.9,
+      "aireCoque_cm2": 278.6,
+      "ratioAire": 0.16,
+      "hausdorffPieceVersCoque_mm": 38.9,
+      "hausdorffCoqueVersPiece_mm": 39.4,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -0.9,
+        "y": -20.2,
+        "z": 31.2
+      },
+      "couverture": 22.3,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Ascending colon",
+      "airePiece_cm2": 436.4,
+      "aireCoque_cm2": 539.4,
+      "ratioAire": 0.81,
+      "hausdorffPieceVersCoque_mm": 52.3,
+      "hausdorffCoqueVersPiece_mm": 21.1,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -4.9,
+        "y": 1.4,
+        "z": -5.5
+      },
+      "couverture": 87,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Descending colon",
+      "airePiece_cm2": 584.1,
+      "aireCoque_cm2": 790.9,
+      "ratioAire": 0.74,
+      "hausdorffPieceVersCoque_mm": 54,
+      "hausdorffCoqueVersPiece_mm": 34.3,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 19.3,
+        "y": 28.4,
+        "z": 4.9
+      },
+      "couverture": 70.2,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Transverse colon",
+      "airePiece_cm2": 180.3,
+      "aireCoque_cm2": 429,
+      "ratioAire": 0.42,
+      "hausdorffPieceVersCoque_mm": 39.5,
+      "hausdorffCoqueVersPiece_mm": 32.5,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -25.5,
+        "y": -10.1,
+        "z": 15.4
+      },
+      "couverture": 58.3,
+      "coteOK": true,
+      "couvertureOK": false
+    }
+  ],
+  "gates": {
+    "piecesVides": [],
+    "chirality": true,
+    "couverturePartielle": [
+      "Duodenum",
+      "Sigmoid colon",
+      "Transverse colon"
+    ]
+  }
+}

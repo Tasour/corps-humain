@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#111;color:#eee;font:12px monospace}#hud{position:fixed;top:8px;left:8px;z-index:2}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="hud">chargement…</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+const hud = document.getElementById('hud');
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x111111);
+const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 10);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(800, 800); document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+const dir = new THREE.DirectionalLight(0xffffff, 1.6); dir.position.set(1, 2, 2); scene.add(dir);
+const URLORGANE = new URLSearchParams(location.search).get('organe') || 'reins';
+const SOURCE = new URLSearchParams(location.search).get('source') === '1';
+const FICHIER = { reins: 'kidneys', coeur: 'heart', foie: 'liver', poumons: 'lungs', cerveau: 'brain', intestin: 'intestine', 'pancréas': 'pancreas' };
+const reg = new RegExp({ reins: 'kidney|renal|adrenal|suprarenal|ureter', coeur: 'atrium|ventricle|valve|septum|papillary|leaflet|cusp', foie: 'liver|hepat', poumons: 'lung|pleur|bronch' }[URLORGANE] || '.', 'i');
+const draco = new DRACOLoader(); draco.setDecoderPath('/public/draco/');
+const loader = new GLTFLoader().setDRACOLoader(draco);
+const boite = new THREE.Box3();
+loader.load(SOURCE ? '/organes-detailles/convertis/' + ({reins:'kidneys',coeur:'heart',foie:'liver',poumons:'lungs',cerveau:'brain',intestin:'intestine','pancréas':'pancreas'}[URLORGANE]) + '.glb' : '/organes-detailles/transferts/' + URLORGANE + '/' + URLORGANE + '-lod0.glb', async (g) => {
+  g.scene.traverse(o => { if (o.isMesh) { o.material.roughness = 0.55; } });
+  scene.add(g.scene);
+  window.__racine = g.scene;
+  boite.setFromObject(g.scene);
+  const c = boite.getCenter(new THREE.Vector3());
+  hud.textContent = URLORGANE + ' détaillé (GLB lod0 texturé) — ' + g.scene.children.length + ' pièces';
+  window.__cible = c;
+  window.__pret = true;
+}, undefined, (e) => { hud.textContent = 'ERREUR ' + String(e).slice(0, 120); });
+window.__vue = (angle) => {
+  const c = window.__cible || new THREE.Vector3();
+  const d = Math.max(0.25, boite.getSize(new THREE.Vector3()).length() * 1.1);
+  const a = angle * Math.PI / 180;
+  camera.position.set(c.x + d*Math.sin(a), c.y + d*0.25, c.z + d*Math.cos(a));
+  camera.lookAt(c); renderer.render(scene, camera);
+};
+window.__pret = false;
+</script></body></html>

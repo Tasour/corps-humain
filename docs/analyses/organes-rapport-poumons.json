@@ -1,0 +1,603 @@
+{
+  "organe": "poumons",
+  "date": "2026-11-29T03:09:44.905Z",
+  "recalage": {
+    "chamferRMS_mm": 10.32,
+    "p50_mm": 8.72,
+    "p95_mm": 16.55,
+    "max_mm": 38.12,
+    "echelle": 0.26039
+  },
+  "source": {
+    "repo": "thebuggeddev/anatomy",
+    "commit": "8c0e6f32",
+    "fichier": "lungs.glb",
+    "sha256": "81617c9fc2f2b7bf1e7d874b89614c89b09f2f68318e64997c68c948cfa9abdc"
+  },
+  "licence": "à établir (repo sans LICENSE, assets Tripo AI) — publication suspendue",
+  "lod0": {
+    "fichier": "poumons-lod0.glb",
+    "ko": 9871.4,
+    "sha256": "8b38beed5d215382748feb9eb19e673fd3b8109d3c83ccc8a5cf8ac6a5a0bd58"
+  },
+  "lod1": {
+    "fichier": "poumons-lod1.glb",
+    "ko": 8816.3,
+    "sha256": "e09f5b2b5bfb792b05b89fe698e8c27ff3bed3c7317eec100b91cb38898aa949"
+  },
+  "pieces": [
+    {
+      "nom": "Superior segmental bronchus of right lung (BVI)",
+      "airePiece_cm2": 27.5,
+      "aireCoque_cm2": 39.6,
+      "ratioAire": 0.69,
+      "hausdorffPieceVersCoque_mm": 22.8,
+      "hausdorffCoqueVersPiece_mm": 55.9,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -11.7,
+        "y": -7.9,
+        "z": -11.9
+      },
+      "couverture": 59.5,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Lateral segmental bronchus of right lung (BIV)",
+      "airePiece_cm2": 12.7,
+      "aireCoque_cm2": 28.3,
+      "ratioAire": 0.45,
+      "hausdorffPieceVersCoque_mm": 12.7,
+      "hausdorffCoqueVersPiece_mm": 23,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -7.8,
+        "y": -3.4,
+        "z": 3.5
+      },
+      "couverture": 78.8,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Posterior basal segmental bronchus of right lung (BX)",
+      "airePiece_cm2": 11.7,
+      "aireCoque_cm2": 31.8,
+      "ratioAire": 0.37,
+      "hausdorffPieceVersCoque_mm": 18.8,
+      "hausdorffCoqueVersPiece_mm": 47.7,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -3.4,
+        "y": 8.3,
+        "z": -2
+      },
+      "couverture": 42.8,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Medial basal segmental bronchus of right lung",
+      "airePiece_cm2": 18.3,
+      "aireCoque_cm2": 14.9,
+      "ratioAire": 1.23,
+      "hausdorffPieceVersCoque_mm": 15.7,
+      "hausdorffCoqueVersPiece_mm": 13.2,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 3.2,
+        "y": -8.8,
+        "z": 2.4
+      },
+      "couverture": 100,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Lateral basal segmental bronchus of right lung (BIX)",
+      "airePiece_cm2": 14.5,
+      "aireCoque_cm2": 31,
+      "ratioAire": 0.47,
+      "hausdorffPieceVersCoque_mm": 21.5,
+      "hausdorffCoqueVersPiece_mm": 57.4,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -12.1,
+        "y": -1.9,
+        "z": -6.9
+      },
+      "couverture": 42,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Anterior basal segmental bronchus of right lung (BVIII)",
+      "airePiece_cm2": 12.5,
+      "aireCoque_cm2": 20.9,
+      "ratioAire": 0.6,
+      "hausdorffPieceVersCoque_mm": 16.9,
+      "hausdorffCoqueVersPiece_mm": 32.7,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -28.6,
+        "y": -15.2,
+        "z": 5.2
+      },
+      "couverture": 53.8,
+      "coteOK": false,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Left superior lobar bronchus",
+      "airePiece_cm2": 0.4,
+      "aireCoque_cm2": 21.9,
+      "ratioAire": 0.02,
+      "hausdorffPieceVersCoque_mm": 13.2,
+      "hausdorffCoqueVersPiece_mm": 36.5,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -16.2,
+        "y": -6.6,
+        "z": 10.1
+      },
+      "couverture": 12.2,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Apicoposterior segmental bronchus of left lung (BI+BII)",
+      "airePiece_cm2": 30,
+      "aireCoque_cm2": 53.9,
+      "ratioAire": 0.56,
+      "hausdorffPieceVersCoque_mm": 18.2,
+      "hausdorffCoqueVersPiece_mm": 45.9,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -3.5,
+        "y": 15,
+        "z": -5.9
+      },
+      "couverture": 51.8,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Anterior segmental bronchus of left lung (BIII)",
+      "airePiece_cm2": 7.9,
+      "aireCoque_cm2": 35,
+      "ratioAire": 0.23,
+      "hausdorffPieceVersCoque_mm": 18.3,
+      "hausdorffCoqueVersPiece_mm": 45.6,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -0.3,
+        "y": 9.8,
+        "z": 13.2
+      },
+      "couverture": 27.8,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Superior lingular segmental bronchus of left lung (BIV)",
+      "airePiece_cm2": 8,
+      "aireCoque_cm2": 20.1,
+      "ratioAire": 0.4,
+      "hausdorffPieceVersCoque_mm": 21.1,
+      "hausdorffCoqueVersPiece_mm": 31,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -0.6,
+        "y": -9.2,
+        "z": 19.9
+      },
+      "couverture": 45.7,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Inferior lingular segmental bronchus of left lung (BV)",
+      "airePiece_cm2": 11.7,
+      "aireCoque_cm2": 22,
+      "ratioAire": 0.53,
+      "hausdorffPieceVersCoque_mm": 12,
+      "hausdorffCoqueVersPiece_mm": 51.6,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 3.6,
+        "y": -11.3,
+        "z": 17.1
+      },
+      "couverture": 56.5,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Superior segmental bronchus of left lung (BVI)",
+      "airePiece_cm2": 18.8,
+      "aireCoque_cm2": 38.2,
+      "ratioAire": 0.49,
+      "hausdorffPieceVersCoque_mm": 16,
+      "hausdorffCoqueVersPiece_mm": 51.6,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 11.8,
+        "y": -3.1,
+        "z": -14.1
+      },
+      "couverture": 37.5,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Medial basal segmental bronchus of left lung (BVII)",
+      "airePiece_cm2": 17.1,
+      "aireCoque_cm2": 37.5,
+      "ratioAire": 0.46,
+      "hausdorffPieceVersCoque_mm": 17.8,
+      "hausdorffCoqueVersPiece_mm": 63.7,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -6,
+        "y": -16.3,
+        "z": -0.4
+      },
+      "couverture": 45,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Anterior basal segmental bronchus of left lung (BVIII)",
+      "airePiece_cm2": 12.3,
+      "aireCoque_cm2": 16.4,
+      "ratioAire": 0.75,
+      "hausdorffPieceVersCoque_mm": 20.2,
+      "hausdorffCoqueVersPiece_mm": 40.6,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 5.6,
+        "y": -13.8,
+        "z": 12.2
+      },
+      "couverture": 61.5,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Left inferior lobar bronchus",
+      "airePiece_cm2": 1.7,
+      "aireCoque_cm2": 17.3,
+      "ratioAire": 0.1,
+      "hausdorffPieceVersCoque_mm": 12.9,
+      "hausdorffCoqueVersPiece_mm": 32.6,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -13.6,
+        "y": 6.4,
+        "z": 12.3
+      },
+      "couverture": 34.3,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Lateral basal segmental bronchus of left lung",
+      "airePiece_cm2": 14.3,
+      "aireCoque_cm2": 34.1,
+      "ratioAire": 0.42,
+      "hausdorffPieceVersCoque_mm": 16.9,
+      "hausdorffCoqueVersPiece_mm": 54,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 11.5,
+        "y": -11,
+        "z": -2.3
+      },
+      "couverture": 42.2,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Left main bronchus",
+      "airePiece_cm2": 41.8,
+      "aireCoque_cm2": 32.7,
+      "ratioAire": 1.28,
+      "hausdorffPieceVersCoque_mm": 21.8,
+      "hausdorffCoqueVersPiece_mm": 18.9,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -2.6,
+        "y": 6.2,
+        "z": 7.1
+      },
+      "couverture": 93.7,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Anterior segmental bronchus of right lung (BIII)",
+      "airePiece_cm2": 8.5,
+      "aireCoque_cm2": 41,
+      "ratioAire": 0.21,
+      "hausdorffPieceVersCoque_mm": 18.4,
+      "hausdorffCoqueVersPiece_mm": 49.1,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 16.3,
+        "y": -6,
+        "z": 15.8
+      },
+      "couverture": 13.7,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Apical segmental bronchus of right lung (BI)",
+      "airePiece_cm2": 13,
+      "aireCoque_cm2": 31.1,
+      "ratioAire": 0.42,
+      "hausdorffPieceVersCoque_mm": 17.8,
+      "hausdorffCoqueVersPiece_mm": 54.6,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -4.8,
+        "y": 13.5,
+        "z": 4.1
+      },
+      "couverture": 54,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Posterior segmental bronchus of right lung (BII)",
+      "airePiece_cm2": 25.9,
+      "aireCoque_cm2": 32.9,
+      "ratioAire": 0.79,
+      "hausdorffPieceVersCoque_mm": 19.9,
+      "hausdorffCoqueVersPiece_mm": 53.5,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -15.5,
+        "y": 3.2,
+        "z": -4
+      },
+      "couverture": 51.8,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Right superior lobar bronchus",
+      "airePiece_cm2": 0,
+      "aireCoque_cm2": 5.9,
+      "ratioAire": 0,
+      "hausdorffPieceVersCoque_mm": 5.6,
+      "hausdorffCoqueVersPiece_mm": 24.9,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 13.2,
+        "y": 6.9,
+        "z": -0.7
+      },
+      "couverture": 39.7,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Right main bronchus",
+      "airePiece_cm2": 21.5,
+      "aireCoque_cm2": 13.1,
+      "ratioAire": 1.64,
+      "hausdorffPieceVersCoque_mm": 22.4,
+      "hausdorffCoqueVersPiece_mm": 11.7,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 0.4,
+        "y": 2.3,
+        "z": 3.1
+      },
+      "couverture": 100,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Superior lobe of right lung",
+      "airePiece_cm2": 326.6,
+      "aireCoque_cm2": 517.7,
+      "ratioAire": 0.63,
+      "hausdorffPieceVersCoque_mm": 22.2,
+      "hausdorffCoqueVersPiece_mm": 35.3,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 10.6,
+        "y": 11.8,
+        "z": 10.1
+      },
+      "couverture": 79.8,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Middle lobe of right lung",
+      "airePiece_cm2": 118.6,
+      "aireCoque_cm2": 416,
+      "ratioAire": 0.29,
+      "hausdorffPieceVersCoque_mm": 17.4,
+      "hausdorffCoqueVersPiece_mm": 37.7,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -2,
+        "y": -1.9,
+        "z": 3.5
+      },
+      "couverture": 58.8,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Inferior lobe of right lung",
+      "airePiece_cm2": 215,
+      "aireCoque_cm2": 731.5,
+      "ratioAire": 0.29,
+      "hausdorffPieceVersCoque_mm": 20.8,
+      "hausdorffCoqueVersPiece_mm": 57.6,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 17.7,
+        "y": 17.6,
+        "z": -9.9
+      },
+      "couverture": 46.5,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Superior lobe of left lung",
+      "airePiece_cm2": 399.7,
+      "aireCoque_cm2": 666.3,
+      "ratioAire": 0.6,
+      "hausdorffPieceVersCoque_mm": 37,
+      "hausdorffCoqueVersPiece_mm": 32.6,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -8.9,
+        "y": 27,
+        "z": -7.2
+      },
+      "couverture": 75.5,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Inferior lobe of left lung",
+      "airePiece_cm2": 342.6,
+      "aireCoque_cm2": 761.6,
+      "ratioAire": 0.45,
+      "hausdorffPieceVersCoque_mm": 20.2,
+      "hausdorffCoqueVersPiece_mm": 53,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -18.7,
+        "y": 13.5,
+        "z": -13.5
+      },
+      "couverture": 58.2,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "Middle lobar bronchus",
+      "airePiece_cm2": 6.9,
+      "aireCoque_cm2": 10,
+      "ratioAire": 0.69,
+      "hausdorffPieceVersCoque_mm": 16.4,
+      "hausdorffCoqueVersPiece_mm": 13.8,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -4,
+        "y": 1.1,
+        "z": 4.4
+      },
+      "couverture": 100,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Intermediate bronchus",
+      "airePiece_cm2": 11.8,
+      "aireCoque_cm2": 16.3,
+      "ratioAire": 0.73,
+      "hausdorffPieceVersCoque_mm": 16,
+      "hausdorffCoqueVersPiece_mm": 18.7,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 10.2,
+        "y": -3,
+        "z": 1.5
+      },
+      "couverture": 81.5,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Medial segmental bronchus of right lung (BV)",
+      "airePiece_cm2": 22.6,
+      "aireCoque_cm2": 27.5,
+      "ratioAire": 0.82,
+      "hausdorffPieceVersCoque_mm": 16.6,
+      "hausdorffCoqueVersPiece_mm": 34.3,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -4.2,
+        "y": -7.4,
+        "z": 25.7
+      },
+      "couverture": 70.5,
+      "coteOK": true,
+      "couvertureOK": true
+    },
+    {
+      "nom": "Posterior basal segmental bronchus of left lung (BX)",
+      "airePiece_cm2": 8.9,
+      "aireCoque_cm2": 14.1,
+      "ratioAire": 0.63,
+      "hausdorffPieceVersCoque_mm": 20.2,
+      "hausdorffCoqueVersPiece_mm": 32.4,
+      "deplacement_mm": {
+        "total": 0,
+        "x": -1.6,
+        "y": -9.4,
+        "z": -11.4
+      },
+      "couverture": 58.7,
+      "coteOK": true,
+      "couvertureOK": false
+    },
+    {
+      "nom": "(Anteromedial basal segmental bronchus of left lung)",
+      "airePiece_cm2": 7.8,
+      "aireCoque_cm2": 20.9,
+      "ratioAire": 0.37,
+      "hausdorffPieceVersCoque_mm": 17.6,
+      "hausdorffCoqueVersPiece_mm": 53.5,
+      "deplacement_mm": {
+        "total": 0,
+        "x": 6.9,
+        "y": -4,
+        "z": -1.4
+      },
+      "couverture": 43.3,
+      "coteOK": true,
+      "couvertureOK": false
+    }
+  ],
+  "gates": {
+    "piecesVides": [],
+    "chirality": false,
+    "couverturePartielle": [
+      "Superior segmental bronchus of right lung (BVI)",
+      "Posterior basal segmental bronchus of right lung (BX)",
+      "Lateral basal segmental bronchus of right lung (BIX)",
+      "Anterior basal segmental bronchus of right lung (BVIII)",
+      "Left superior lobar bronchus",
+      "Apicoposterior segmental bronchus of left lung (BI+BII)",
+      "Anterior segmental bronchus of left lung (BIII)",
+      "Superior lingular segmental bronchus of left lung (BIV)",
+      "Inferior lingular segmental bronchus of left lung (BV)",
+      "Superior segmental bronchus of left lung (BVI)",
+      "Medial basal segmental bronchus of left lung (BVII)",
+      "Anterior basal segmental bronchus of left lung (BVIII)",
+      "Left inferior lobar bronchus",
+      "Lateral basal segmental bronchus of left lung",
+      "Anterior segmental bronchus of right lung (BIII)",
+      "Apical segmental bronchus of right lung (BI)",
+      "Posterior segmental bronchus of right lung (BII)",
+      "Right superior lobar bronchus",
+      "Middle lobe of right lung",
+      "Inferior lobe of right lung",
+      "Inferior lobe of left lung",
+      "Posterior basal segmental bronchus of left lung (BX)",
+      "(Anteromedial basal segmental bronchus of left lung)"
+    ]
+  }
+}

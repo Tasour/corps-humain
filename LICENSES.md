@@ -165,3 +165,22 @@
 - Version : 3.1.2. Licence : **MIT** — 🟢.
 - Utilisé pour l'orbite, le truck, le zoom vers le curseur, les transitions amorties,
   les gestes tactiles et le clavier. Consulté le 2026-11-26.
+
+## Organes détaillés — thebuggeddev/anatomy (statut : licence à établir)
+
+- Dépôt : https://github.com/thebuggeddev/anatomy — commit `8c0e6f321a47f895ae58ce098028b92774733ee9`.
+- Contenu récupéré : 9 maillages `public/models/*.glb` (cœur, poumons, cerveau, foie,
+  reins, intestin, pancréas, œil, peau), générés par **Tripo AI** (glTF-Transform v4.4.2),
+  textures WebP 2048². Liste et empreintes SHA-256 dans
+  `organes-detailles/PROVENANCE.md` (dossier local, non publié).
+- Licence : **aucune licence déclarée** dans le dépôt source (pas de fichier
+  `LICENSE`, README sans mention, GitHub renvoie `license: undefined`) → statut
+  **« à établir »**, publication **suspendue**.
+- Conséquence appliquée : les GLB, textures converties, captures de rendu et rapports
+  binaires vivent dans `organes-detailles/`, **exclu du dépôt et du build public**.
+  Seuls les scripts de transfert, les mesures JSON et la documentation sont publiés.
+- Un test (`tests/organes-transfer.test.mjs`) échoue si un asset de ce dossier
+  apparaît dans `dist/` ou `public/`, et si cette section disparaît.
+- Routes ouvertes : (A) conserver en privé, (B) demande d'autorisation au dépôt source,
+  (C) régénérer les mêmes organes avec nos propres moyens et une licence claire.
+- Consulté le : 2026-11-29.

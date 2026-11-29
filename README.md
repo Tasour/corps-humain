@@ -464,3 +464,25 @@ Le chargement est progressif : le corps actif s'affiche en premier, l'autre est
 préchargé en arrière-plan. Les assets femelle sont compressés avec meshopt
 (48,1 → 26,0 Mo), les compléments sont précalculés et le rendu est groupé par
 matériau, ce qui réduit les appels de dessin de ~2 800 à moins de 12.
+
+## Organes détaillés — transfert de segmentation
+
+Sept organes (reins, cœur, foie, poumons, cerveau, intestin, pancréas) disposent d'un
+maillage détaillé et texturé (2048²) issu d'une source externe, **sans perdre la
+nomenclature anatomique** : nos coques nommées étiquettent la surface détaillée, la
+surface est découpée le long de ces frontières, et chaque pièce reprend le nom et l'ID
+de la structure d'origine. `check-modele` reste à 1 989 structures.
+
+```bash
+npm run organes:transfer -- --organe=coeur    # recalage + étiquetage + découpe + GLB
+npm run organes:verifie -- --organe=coeur     # gates : aires, Hausdorff, chiralité
+npm run organes:rapport                       # synthèse docs/analyses/organes-detailles.md
+npm run organes:captures                      # 4 vues par organe (dossier privé)
+npm run test:organes                          # garde-fous (rapports + étanchéité licence)
+```
+
+Résultats mesurés, sans arrondi flatteur : [`docs/analyses/organes-detailles.md`](docs/analyses/organes-detailles.md).
+
+> **Licence** : les assets sources ne déclarent aucune licence (générés par Tripo AI).
+> Ils vivent dans `organes-detailles/`, exclu du dépôt et du build public ; un test
+> échoue si l'un d'eux y apparaît. Voir `LICENSES.md`.
