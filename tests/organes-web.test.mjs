@@ -70,6 +70,28 @@ try {
   verifie(textures.carts >= 1, 'aucune carte de couleur appliquée aux pièces détaillées');
   verifie(textures.decodees >= 1, 'carte présente mais image non décodée');
 
+  /* 1 ter. Aucun doublon : les familles anatomiques déclarées par le
+   * manifeste (cerveau, cervelet, trachée…) ne doivent plus rester visibles
+   * à côté du maillage détaillé. */
+  const doublons = await page.evaluate(async () => {
+    const manifeste = await (await fetch('./docs/models/organes-detailles/manifest.json')).json();
+    const canon = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/d+$/, '');
+    const famille = new Set();
+    for (const o of manifeste.organes) for (const n of o.famille || []) famille.add(canon(n));
+    let visibles = 0; const restants = [];
+    window.__corps.maleModel.traverse((o) => {
+      if (!o.isBatchedMesh || o.userData.batchLayer !== 'organs') return;
+      for (const id of Object.keys(o.userData.parts || {})) {
+        const part = o.userData.parts[id];
+        if (!part?.name || !famille.has(canon(part.name))) continue;
+        if (o.getVisibleAt && o.getVisibleAt(Number(id))) { visibles++; if (restants.length < 6) restants.push(part.name); }
+      }
+    });
+    return { visibles, restants, familles: famille.size };
+  });
+  verifie(doublons.familles > 50, 'familles anatomiques absentes du manifeste');
+  verifie(doublons.visibles === 0, 'structures en double encore visibles : ' + doublons.restants.join(', '));
+
   /* 2. Activation implicite : le preset « Organes » charge les organes
    * détaillés sans passer par les Réglages (c'est le chemin naturel). */
   await page.evaluate(() => document.getElementById('cp-preset-organs')?.click());
@@ -118,6 +140,41 @@ try {
   await page.evaluate(() => window.__corps.renderNow?.());
   await page.screenshot({ path: '/tmp/opencode/corps-organes-detailles-actifs.png' });
 
+  /* 3 ter. Mode isolement : depuis la popup, un organe seul, puis retour. */
+  const isolement = await page.evaluate(async () => {
+    const c = window.__corps;
+    const g = c.maleModel.getObjectByName('organes-detailles');
+    let coeur = null;
+    g?.traverse((o) => { if (!coeur && o.isMesh && o.userData.organeDetaille === 'coeur') coeur = o; });
+    if (!coeur) return null;
+    c.select(coeur, 400, 300);
+    const bouton = document.getElementById('selection-isolate');
+    const visibleAvant = !bouton.hidden;
+    bouton.click();
+    await new Promise((r) => setTimeout(r, 800));
+    const organesVisibles = new Set();
+    let autres = 0;
+    g.traverse((o) => { if (o.isMesh && o.visible) { if (o.userData.organeDetaille === 'coeur') organesVisibles.add('coeur'); else autres++; } });
+    let coquesOrganes = 0;
+    c.maleModel.traverse((o) => { if (o.isBatchedMesh && o.userData.batchLayer === 'organs' && o.visible) coquesOrganes++; });
+    const retourVisible = !document.getElementById('isolation-back').hidden;
+    document.getElementById('isolation-back').click();
+    await new Promise((r) => setTimeout(r, 500));
+    const apres = { organe: c.isolation, retourVisible, boutonApres: document.getElementById('isolation-back').hidden };
+    let visiblesApres = 0;
+    g.traverse((o) => { if (o.isMesh && o.visible) visiblesApres++; });
+    return { visibleAvant, organesVisibles: [...organesVisibles], autres, coquesOrganes, retourVisible, apres, visiblesApres };
+  });
+  verifie(!!isolement, 'pièce détaillée du cœur introuvable');
+  verifie(isolement?.visibleAvant, 'le bouton d’isolement n’est pas proposé dans la popup');
+  verifie(isolement?.organesVisibles.length === 1 && isolement.organesVisibles[0] === 'coeur', 'isolement : plusieurs organes restent visibles');
+  verifie(isolement?.autres === 0, 'isolement : ' + isolement?.autres + ' pièces d’autres organes visibles');
+  verifie(isolement?.coquesOrganes === 0, 'isolement : coques d’origine encore visibles');
+  verifie(isolement?.retourVisible, 'isolement : bouton Retour absent');
+  verifie(isolement?.apres.organe === null, 'retour : l’isolement reste actif');
+  verifie(isolement?.apres.boutonApres === true, 'retour : le bouton Retour reste affiché');
+  verifie((isolement?.visiblesApres || 0) >= 60, 'retour : organes non restaurés (' + isolement?.visiblesApres + ')');
+
   /* 4. Désactivation : coques restaurées, groupe retiré. */
   if (!(await page.isVisible('#detail-toggle'))) {
     await page.click('button[data-panel="reglages"]');
@@ -158,7 +215,7 @@ try {
 
   mkdirSync(path.join('/tmp/opencode'), { recursive: true });
   await page.screenshot({ path: '/tmp/opencode/corps-organes-detailles.png' });
-  console.log(JSON.stringify({ avant, textures, etat, selection, apres, erreurs: erreurs.slice(0, 3) }, null, 1));
+  console.log(JSON.stringify({ avant, textures, doublons, isolement, etat, selection, apres, erreurs: erreurs.slice(0, 3) }, null, 1));
 } finally {
   await navigateur.close();
   serveur.close();

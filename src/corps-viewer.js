@@ -476,6 +476,13 @@ export function initCorpsViewer() {
     popup.style.top = Math.max(12, y) + 'px';
     popup.hidden = false;
     selection = { mesh, id: mesh.userData.selectionId, source: mesh.userData.selectionSource };
+    const boutonIsolement = document.getElementById('selection-isolate');
+    if (boutonIsolement) {
+      const organe = organeDe(mesh);
+      boutonIsolement.hidden = !organe;
+      boutonIsolement.setAttribute('aria-pressed', isolationOrgane === organe ? 'true' : 'false');
+      boutonIsolement.textContent = isolationOrgane === organe ? t('leaveIsolation') : t('isolateOrgan');
+    }
     if (window.__corps) window.__corps.selection = selection;
     need = true;
   }
@@ -685,6 +692,10 @@ export function initCorpsViewer() {
     });
   }
 
+  /* Organe isolé (mode isolement depuis la popup) : null = vue normale. */
+  let isolationOrgane = null;
+  let isolationEtat = null;
+  const organeParNom = new Map();
   const apply = () => {
     const active = new Set(boxes.filter((b) => b.checked).map((b) => b.dataset.layer));
     let n = 0;
@@ -699,11 +710,18 @@ export function initCorpsViewer() {
         o.visible = o.userData.altForSkin
           ? !active.has('skin') && (active.has('skeleton') || active.has('organs'))
           : active.has(o.userData.batchLayer) &&
-            !(o.userData.hideWithSkin && active.has('skin')) && !under;
+            !(o.userData.hideWithSkin && active.has('skin')) && !under &&
+            !(isolationOrgane && o.userData.batchLayer === 'organs');
         if (o.visible) n += o.userData.parts?.length || 0;
         return;
       }
       if (!o.isMesh) return;
+      if (o.userData.organeDetaille) {
+        o.visible = active.has('organs') &&
+          (!isolationOrgane || o.userData.organeDetaille === isolationOrgane);
+        if (o.visible) n++;
+        return;
+      }
       o.visible = o.userData.altForSkin
         ? !active.has('skin') && (active.has('skeleton') || active.has('organs'))
         : active.has(o.userData.layer);
@@ -2050,6 +2068,31 @@ export function initCorpsViewer() {
       });
     }
   }
+  /* Famille anatomique : cerveau, cervelet, trachée d'origine portent des
+   * noms différents des pièces détaillées, donc l'appariement par nom exact
+   * les laissait visibles (organe en double). On masque la famille déclarée
+   * par le manifeste, uniquement dans la couche des organes. */
+  function masquerFamille(canons) {
+    if (!canons || !canons.size) return 0;
+    let n = 0;
+    for (const corps of activeBodies()) {
+      corps.traverse((o) => {
+        if (!o.isBatchedMesh || o.userData.batchLayer !== 'organs') return;
+        const parts = o.userData.parts || {};
+        for (const id of Object.keys(parts)) {
+          const part = parts[id];
+          if (!part?.name || !canons.has(cleNom(part.name))) continue;
+          const liste = detailMasques.get(o) || [];
+          if (liste.includes(Number(id))) continue;
+          liste.push(Number(id));
+          detailMasques.set(o, liste);
+          o.setVisibleAt(Number(id), false);
+          n++;
+        }
+      });
+    }
+    return n;
+  }
   function restaurerCoques() {
     for (const [batch, ids] of detailMasques) for (const id of ids) batch.setVisibleAt(id, true);
     detailMasques.clear();
@@ -2062,6 +2105,10 @@ export function initCorpsViewer() {
     if (bouton) bouton.setAttribute('aria-pressed', 'true');
     try {
       const manifeste = await (await fetch(DETAIL_BASE + 'manifest.json')).json();
+      for (const entree of manifeste.organes) {
+        for (const nom of entree.noms || []) organeParNom.set(cleNom(nom), entree.organe);
+        for (const nom of entree.famille || []) organeParNom.set(cleNom(nom), entree.organe);
+      }
       if (!detailGroup) detailGroup = new THREE.Group();
       detailGroup.name = 'organes-detailles';
       const modele = modelCache.get('male');
@@ -2072,6 +2119,7 @@ export function initCorpsViewer() {
         const groupe = await chargerOrgane(entree.organe);
         if (!groupe.parent) detailGroup.add(groupe);
         masquerCoques(new Set(entree.noms.map(cleNom)));
+        masquerFamille(new Set((entree.famille || []).map(cleNom)));
         octets += entree.octets;
         setDetailStatut(entree.organe + ' chargé (' + Math.round(octets / 1024) + ' Ko)', 'chargement');
         need = true; wake();
@@ -2097,11 +2145,8 @@ export function initCorpsViewer() {
   }
   /* Cadre la vue sur les organes : sans cela ils restent petits au centre du
    * corps et l'utilisateur croit qu'ils n'ont pas changé. */
-  function cadrerOrganes() {
-    if (!detailGroup) return;
-    const boite = new THREE.Box3();
-    detailGroup.traverse((o) => { if (o.isMesh) boite.expandByObject(o); });
-    if (boite.isEmpty()) return;
+  function cadrerBoite(boite) {
+    if (!boite || boite.isEmpty()) return;
     const centre = boite.getCenter(new THREE.Vector3());
     const taille = boite.getSize(new THREE.Vector3());
     const offset = camera.position.clone().sub(ccTarget());
@@ -2112,8 +2157,81 @@ export function initCorpsViewer() {
     pivotBody = 'item'; updatePivotIndicator();
     need = true; wake();
   }
+  function cadrerOrganes() {
+    if (!detailGroup) return;
+    const boite = new THREE.Box3();
+    detailGroup.traverse((o) => { if (o.isMesh && o.visible) boite.expandByObject(o); });
+    cadrerBoite(boite);
+  }
+  /* ---- Mode isolement d'un organe -------------------------------------
+   * Depuis la popup de sélection : on ne garde que l'organe détaillé cliqué,
+   * on masque tout le reste, la caméra le cadre, et un bouton « Retour » en
+   * haut à gauche restaure exactement l'état précédent (couches, caméra,
+   * pivot). */
+  function organeDe(mesh) {
+    if (!mesh) return null;
+    const direct = mesh.userData?.organeDetaille;
+    if (direct) return direct;
+    const nom = cleNom(mesh.name || mesh.userData?.selectionLabel);
+    return organeParNom.get(nom) || null;
+  }
+  async function isolerOrgane(organe) {
+    if (!organe) return;
+    if (!detailActif) await activerDetails();
+    if (!detailActif) return;
+    if (!isolationOrgane) {
+      isolationEtat = {
+        layers: boxes.filter((b) => b.checked).map((b) => b.dataset.layer),
+        pos: camera.position.clone(),
+        cible: ccTarget().clone(),
+        zoom: camera.zoom,
+        pivot: pivotBody,
+      };
+    }
+    isolationOrgane = organe;
+    for (const b of boxes) b.checked = b.dataset.layer === 'organs';
+    sync(); writeUrl(); railSync(); apply();
+    const groupe = detailCache.get(organe);
+    const boite = new THREE.Box3();
+    groupe?.traverse((o) => { if (o.isMesh) boite.expandByObject(o); });
+    cadrerBoite(boite);
+    const retour = document.getElementById('isolation-back');
+    if (retour) { retour.hidden = false; retour.focus({ preventScroll: true }); }
+    const bouton = document.getElementById('selection-isolate');
+    if (bouton) { bouton.setAttribute('aria-pressed', 'true'); bouton.textContent = t('leaveIsolation'); }
+    if (window.__corps) window.__corps.isolation = { organe };
+    need = true; wake();
+  }
+  function quitterIsolement() {
+    if (!isolationOrgane) return;
+    const etat = isolationEtat;
+    isolationOrgane = null;
+    isolationEtat = null;
+    if (etat) {
+      for (const b of boxes) b.checked = etat.layers.includes(b.dataset.layer);
+      sync(); writeUrl(); railSync();
+    }
+    apply();
+    if (etat) {
+      setLook(etat.pos.clone(), etat.cible.clone());
+      setZoom(etat.zoom);
+      pivotBody = etat.pivot; updatePivotIndicator();
+    }
+    const retour = document.getElementById('isolation-back');
+    if (retour) retour.hidden = true;
+    const bouton = document.getElementById('selection-isolate');
+    if (bouton) { bouton.setAttribute('aria-pressed', 'false'); bouton.textContent = t('isolateOrgan'); }
+    if (window.__corps) window.__corps.isolation = null;
+    need = true; wake();
+  }
+  document.getElementById('isolation-back')?.addEventListener('click', () => quitterIsolement());
+  document.getElementById('selection-isolate')?.addEventListener('click', () => {
+    const organe = organeDe(selection?.mesh);
+    if (isolationOrgane) quitterIsolement(); else if (organe) isolerOrgane(organe);
+  });
   function desactiverDetails(manuel = true) {
     if (manuel) detailAuto = false;
+    if (isolationOrgane) quitterIsolement();
     detailActif = false;
     const bouton = document.getElementById('detail-toggle');
     if (bouton) bouton.setAttribute('aria-pressed', 'false');

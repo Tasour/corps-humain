@@ -1,5 +1,5 @@
 {
-  "genere": "2026-11-29T03:53:35.679Z",
+  "genere": "2026-11-29T06:06:34.276Z",
   "source": "thebuggeddev/anatomy (Tripo AI) — licence à établir",
   "organes": [
     {
@@ -29,6 +29,19 @@
           "octets": 9948
         }
       ],
+      "famille": [
+        "inferiorsuprarenalartery",
+        "leftrenalartery",
+        "leftrenalvein",
+        "leftsuprarenalvein",
+        "middlesuprarenalartery",
+        "renalartery",
+        "rightrenalartery",
+        "rightrenalvein",
+        "rightsuprarenalvein",
+        "ureter"
+      ],
+      "corrections": [],
       "sha256": "4c6b8b8ebb23386537f9508f25769ecb4dfd8768f19ad0bf2874723d32aa27ef"
     },
     {
@@ -65,7 +78,82 @@
           "octets": 39006
         }
       ],
-      "sha256": "11c84a220053e77f996031d8e427053e6367566dac5665fbf0733f3cca5ea4a9"
+      "famille": [
+        "anteriorcommunicatingartery",
+        "anteriorpapillarymuscleofrightventricle",
+        "anteriorsemilunarleafletofpulmonaryvalve",
+        "basilarvenousplexus",
+        "cavernoussinus",
+        "inferiorleafletofrightatrioventricularvalve",
+        "inferiorpapillarymuscleofleftventricle",
+        "inferiorpapillarymuscleofrightventricle",
+        "leftatrium",
+        "leftcoronaryleaflet",
+        "leftsemilunarleafletofpulmonaryvalve",
+        "leftventricle",
+        "noncoronaryleaflet",
+        "posteriorleafletofleftatrioventricularvalve",
+        "pulmonarytrunk",
+        "rightatrium",
+        "rightcoronaryleaflet",
+        "rightsemilunarleafletofpulmonaryvalve",
+        "rightventricle",
+        "septalleafletofrightatrioventricularvalve",
+        "septalpapillarymuscleofrightventricle",
+        "aorticvalve",
+        "fibrousskeletonofheart",
+        "heart",
+        "interventricularforamen",
+        "pulmonaryvalve"
+      ],
+      "corrections": [
+        {
+          "piece": "Inferior leaflet of right atrioventricular valve",
+          "deplacement_mm": 17.6,
+          "applique_mm": [
+            1.3,
+            6.5,
+            15.3
+          ]
+        },
+        {
+          "piece": "Septal leaflet of right atrioventricular valve",
+          "deplacement_mm": 21.5,
+          "applique_mm": [
+            31.4,
+            6.3,
+            5.1
+          ]
+        },
+        {
+          "piece": "Posterior leaflet of left atrioventricular valve",
+          "deplacement_mm": 17.8,
+          "applique_mm": [
+            -21.3,
+            -0.6,
+            19.1
+          ]
+        },
+        {
+          "piece": "Left coronary leaflet",
+          "deplacement_mm": 13.3,
+          "applique_mm": [
+            -1.3,
+            -25.9,
+            4.8
+          ]
+        },
+        {
+          "piece": "Right coronary leaflet",
+          "deplacement_mm": 16.9,
+          "applique_mm": [
+            4.1,
+            -29.3,
+            4.2
+          ]
+        }
+      ],
+      "sha256": "296eff1acbdb1bd094c5dbc940925130c35c584c0117579a7da44cd014a5880f"
     },
     {
       "organe": "foie",
@@ -91,6 +179,28 @@
           "octets": 175104
         }
       ],
+      "famille": [
+        "anteriorlateralsegmentoflivervi",
+        "anteriormedialsegmentofliverv",
+        "leftanteriorlateralsegmentofliveriii",
+        "leftmedialsegmentofliveriv",
+        "leftposteriorlateralsegmentofliverii",
+        "liver",
+        "posteriorlateralsegmentoflivervii",
+        "posteriormedialsegmentofliverviii",
+        "posteriorsegmentofliveri",
+        "commonhepaticartery",
+        "commonhepaticduct",
+        "hepaticportalvein",
+        "lefthepaticartery",
+        "lefthepaticvein",
+        "leftlobeofliver",
+        "righthepaticartery",
+        "righthepaticduct",
+        "righthepaticvein",
+        "rightlobeofliver"
+      ],
+      "corrections": [],
       "sha256": "eaec1a70c4ca436709efc4ba1690aef04fd192bfdf1d5edb7955e0927ad54ab3"
     },
     {
@@ -144,6 +254,23 @@
           "octets": 63268
         }
       ],
+      "famille": [
+        "inferiorlobeofleftlung",
+        "inferiorlobeofrightlung",
+        "inferiortracheobronchialnodes",
+        "middlelobeofrightlung",
+        "paratrachealcervicalnodes",
+        "paratrachealthoracicnodes",
+        "pretrachealnodes",
+        "superiorlobeofleftlung",
+        "superiorlobeofrightlung",
+        "superiortracheobronchialnodes",
+        "trachea",
+        "leftmainbronchus",
+        "rightmainbronchus",
+        "tracheobronchialtree"
+      ],
+      "corrections": [],
       "sha256": "7864f50a166e737b13f27660d57a12e10f1801fedd092447e97622ef65fc57b8"
     },
     {
@@ -172,6 +299,134 @@
           "octets": 54866
         }
       ],
+      "famille": [
+        "posteriortransversecollateralsulcus",
+        "accessorynucleusofoculomotornerve",
+        "amygdaloidbody",
+        "angulargyrus",
+        "anteriorcommissure",
+        "anterioroccipitalsulcus",
+        "anteriorquadrangularlobule",
+        "aqueductofmidbrain",
+        "baseofpeduncle",
+        "biventrallobule",
+        "calcarinesulcus",
+        "caudatenucleus",
+        "centrallobule",
+        "centralsulcus",
+        "choroidplexus",
+        "cingulategyrusposteroventralpart",
+        "cingulategyrusandsulcusmiddleanteriorpart",
+        "cingulategyrusandsulcusmiddleposteriorpart",
+        "cingulategyrusandsulcusposteriordorsalpart",
+        "cingulatesulcusmarginalpart",
+        "circularsulcusofinsula",
+        "collateralsulcus",
+        "corpuscallosum",
+        "culmen",
+        "cuneus",
+        "declive",
+        "falxcerebri",
+        "flocculus",
+        "foliumofvermis",
+        "fornix",
+        "fourthventricle",
+        "globuspallidus",
+        "gracilelobule",
+        "habenula",
+        "hippocampalcommissure",
+        "hippocampus",
+        "inferiorcolliculus",
+        "inferiorfrontalsulcus",
+        "inferioroccipitalgyrusandsulcus",
+        "inferiorsalivatorynucleus",
+        "inferiorsemilunarlobule",
+        "insulasubcentralgyrusandantandpostsulci",
+        "interpeduncularfossa",
+        "intraparietalsulcus",
+        "latfisanthorizont",
+        "latfisantvertical",
+        "latfispost",
+        "lateralgeniculatebody",
+        "lateraloccipitalgyrusmiddleoccipitalgyrus",
+        "lateralventricle",
+        "lentiformnucleus",
+        "lingualgyrus",
+        "lingulaofcerebellum",
+        "lunatesulcus",
+        "mamillarybody",
+        "medialgeniculatebody",
+        "medullaoblongata",
+        "midbrain",
+        "middlefrontalgyrus",
+        "motornucleusoffacialnerve",
+        "motorrootoftrigeminalnerve",
+        "noduleofvermis",
+        "nucleusambiguus",
+        "nucleusofabducensnerve",
+        "nucleusofaccessorynerve",
+        "nucleusofhypoglossalnerve",
+        "nucleusofoculomotornerve",
+        "nucleusoftrochlearnerve",
+        "occipitalpole",
+        "olfactorysulcus",
+        "olive",
+        "opercularpartofinferiorfrontalgyrus",
+        "optictract",
+        "orbitalgyrifrontomarginalgyrusandsulcus",
+        "orbitalgyri",
+        "orbitalpartofinferiorfrontalgyrus",
+        "orbitalsulcihshapedorbitalsulci",
+        "orbitalsulcilateralorbitalsulcus",
+        "paracentralgyrusandsulcus",
+        "paracentralsulcus",
+        "parietooccipitalsulcus",
+        "peduncleofflocculus",
+        "pons",
+        "postcentralgyrus",
+        "postcentralsulcus",
+        "posteriorcommissure",
+        "posteriornucleusofvagusnerve",
+        "posteriorquadrangularlobule",
+        "precentralgyrus",
+        "precentralsulcussuperiorpart",
+        "precentralsulcusinferiorpart",
+        "precuneus",
+        "putamen",
+        "pyramidofmedullaoblongata",
+        "pyramisofvermis",
+        "rednucleus",
+        "sensoryrootoftrigeminalnerve",
+        "septalnuclei",
+        "septumpellucidum",
+        "straightgyrusgyrusrectus",
+        "striamedullaristhalami",
+        "striaterminalis",
+        "subparietalsulcus",
+        "sulcusintermprimjensen",
+        "superiorcerebellarpeduncle",
+        "superiorcolliculus",
+        "superiorfrontalgyrus",
+        "superiorfrontalsulcus",
+        "superioroccipitalgyri",
+        "superiorparietallobule",
+        "superiorsalivatorynucleus",
+        "superiorsemilunarlobule",
+        "supramarginalgyrus",
+        "tentoriumcerebelli",
+        "thalamus",
+        "thirdventricle",
+        "tonsilofcerebellum",
+        "transversefrontopolargyrusandsulcus",
+        "transverseoccipitalsulcus",
+        "triangularpartofinferiorfrontalgyrus",
+        "tuberofvermis",
+        "vestibularnuclei",
+        "vestibule",
+        "wingofcentrallobule",
+        "zonularfibres"
+      ],
+      "corrections": [],
       "sha256": "fd9f58a42d2320f4a4cc87dc72e59f364a7f934eecb454f02ea4e094fe88502d"
     },
     {
@@ -196,6 +451,22 @@
           "octets": 67160
         }
       ],
+      "famille": [
+        "ascendingcolon",
+        "descendingcolon",
+        "duodenum",
+        "juxtaintestinalmesentericnodes",
+        "mesoappendix",
+        "mesocolon",
+        "sigmoidcolon",
+        "transversecolon",
+        "vermiformappendix",
+        "largeintestine",
+        "rectum",
+        "smallintestine",
+        "transversemesocolon"
+      ],
+      "corrections": [],
       "sha256": "8fc0b8b6ef827c8e020c10e14576a929570ea40bb907ef6d0dce754e8b69b231"
     },
     {
@@ -220,6 +491,21 @@
           "octets": 145186
         }
       ],
+      "famille": [
+        "inferiorpancreaticnodes",
+        "pancreas",
+        "superiorpancreaticnodes",
+        "superiorpancreaticoduodenalnodes",
+        "anteriorinferiorpancreaticoduodenalartery",
+        "dorsalpancreaticartery",
+        "greatpancreaticartery",
+        "inferiorpancreaticartery",
+        "inferiorpancreaticoduodenalartery",
+        "pancreaticduct",
+        "posteriorinferiorpancreaticoduodenalartery",
+        "posteriorsuperiorpancreaticoduodenalartery"
+      ],
+      "corrections": [],
       "sha256": "b883b4ea8d738f267da2b2de94727791196e932d480b003d9f0dc76f16b66996"
     }
   ],

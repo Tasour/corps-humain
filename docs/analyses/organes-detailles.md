@@ -65,3 +65,39 @@ se faire onglet au premier plan.
 Le dépôt source ne porte **aucune licence** et ses assets sont générés par Tripo AI.
 La publication a été demandée explicitement ; `LICENSES.md` porte l'attribution et
 l'engagement de retrait à la demande de l'auteur.
+
+## Correctifs du 2026-11-29 (retours visuels)
+
+**Organes en double.** Le masquage par nom exact ne cachait que les pièces
+homonymes : le cerveau, le cervelet et la trachée d'origine restaient visibles.
+Chaque organe déclare maintenant une **famille anatomique** dans le manifeste
+publié, dérivée du manifeste du modèle (`public/models/v2/manifest.json`) :
+
+| Organe | Structures d'origine masquées |
+|---|---:|
+| cerveau | 125 (encéphale, cervelet, tronc, gyri — yeux et oreilles exclus) |
+| cœur | 26 (cardiovasculaire + cardiac) |
+| foie | 19 |
+| poumons | 14 (trachée, bronches, lobes, ganglions trachéobronchiques) |
+| intestin | 13 |
+| pancréas | 12 |
+| reins | 10 |
+
+Le masque ne s'applique qu'à la **couche des organes** : les vaisseaux et les
+nerfs de même nom, dans d'autres lots, restent intacts.
+
+**Cœur.** Cinq feuillets valvulaires étaient posés à 13–21 mm de leur coque
+d'origine (anneaux flottants hors du myocarde). Correction rigide mesurée :
+recentrage sur la coque, puis repli de 14 mm vers le centre de l'organe pour
+éviter que la feuille ne ressortе en lanières à travers l'épicarde. Les
+déplacements appliqués sont écrits dans `manifest.json` (`corrections`).
+
+**Mode isolement.** Un bouton « Isoler cet organe » apparaît dans la popup de
+sélection ; il masque tout sauf l'organe détaillé, cadre la caméra dessus et
+affiche un bouton « ← Retour » en haut à gauche qui restaure couches, caméra et
+pivot exactement comme avant.
+
+**Preuves.** `test:organes-web` : 0 structure de famille encore visible,
+isolement → 1 seul organe, retour → 81 pièces restaurées, 81/81 textures ;
+`test:runtime` budgets inchangés ; `check:modele` 1 989 structures.
+

@@ -45,7 +45,7 @@
         box-shadow:var(--shadow); opacity:0.96; max-width:136px; }
       #layer-rail-toggle { touch-action:manipulation; width:44px; height:44px; min-height:44px; padding:0; border-radius:8px;
         border:0; box-shadow:0 0 0 2px var(--chip); background:var(--chip); color:var(--ink);
-        cursor:pointer; font-size:16px; line-height:1.35; }
+        cursor:pointer; font-size:15px; line-height:1.35; }
       #layer-rail.collapsed #layer-rail-steps, #layer-rail.collapsed #layer-rail-slider,
       #layer-rail.collapsed #layer-rail-status { display:none; }
       #layer-rail.collapsed { padding:4px; }
@@ -56,13 +56,13 @@
       #layer-rail-steps button[aria-pressed="false"] { opacity:0.45; }
       #layer-rail-slider { writing-mode:vertical-lr; direction:rtl; width:44px; height:180px;
         accent-color:var(--accent); }
-      #layer-rail-status { margin:0; font-size:10px; color:var(--muted); max-width:88px; text-align:center; line-height:1.4; }
+      #layer-rail-status { margin:0; font-size:11px; color:var(--muted); max-width:88px; text-align:center; line-height:1.4; }
       @media (max-width:700px) { #layer-rail { right:4px; gap:8px; padding:8px; max-width:112px; }
-        #layer-rail-steps button { min-height:44px; min-width:44px; font-size:10px; padding:4px; }
+        #layer-rail-steps button { min-height:44px; min-width:44px; font-size:11px; padding:4px; }
         #layer-rail-slider { height:120px; width:44px; }
-        #layer-rail-status { font-size:10px; max-width:96px; } }
+        #layer-rail-status { font-size:11px; max-width:96px; } }
       #zoom-overlay { position:absolute; right:12px; bottom:calc(64px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; z-index:14; }
-      #zoom-overlay button { width:44px; height:44px; min-width:44px; min-height:44px; border-radius:50%; border:0; box-shadow:0 0 0 2px var(--chip); background:var(--chip); color:var(--ink); font-size:20px; line-height:1.4; padding:8px; cursor:pointer; }
+      #zoom-overlay button { width:44px; height:44px; min-width:44px; min-height:44px; border-radius:50%; border:0; box-shadow:0 0 0 2px var(--chip); background:var(--chip); color:var(--ink); font-size:18px; line-height:1.4; padding:8px; cursor:pointer; }
       .quality-status { margin:12px 0 8px; color:var(--muted); font-size:12px; line-height:1.4; }
       #quality-retry, #detail-toggle { width:100%; min-height:44px; margin:0 0 8px; }
       #detail-toggle[aria-pressed="true"] { outline:2px solid currentColor; }
@@ -123,6 +123,16 @@
       #selection-popup h2 { margin:0; padding-right:44px; font-size:15px; color:var(--accent); }
       #selection-close { position:absolute; right:8px; top:8px; width:44px; height:44px;
         min-width:44px; min-height:44px; margin:0; padding:0; border-radius:8px; font-size:18px; }
+      #selection-isolate { display:block; width:100%; min-height:44px; margin:12px 0 0;
+        padding:8px 12px; border:1px solid var(--accent); border-radius:8px;
+        background:var(--chip); color:var(--ink); font-family:inherit; font-size:13px; cursor:pointer; }
+      #selection-isolate[hidden] { display:none; }
+      #selection-isolate[aria-pressed="true"] { background:var(--accent); color:var(--panel); }
+      #isolation-back { position:absolute; left:12px; top:12px; z-index:15; min-height:44px;
+        padding:8px 16px; border:1px solid var(--accent); border-radius:12px;
+        background:var(--panel); color:var(--ink); font-family:inherit; font-size:13px;
+        box-shadow:var(--shadow); cursor:pointer; }
+      #isolation-back[hidden] { display:none; }
       .gesture-hint { position:absolute; left:8px; bottom:8px; margin:0; padding:4px 8px; border-radius:8px;
         background:var(--hint); color:var(--hint-ink); font-size:11px; pointer-events:none; z-index:9; }
       @media (pointer:fine) { .gesture-hint { display:none; } }
@@ -247,6 +257,7 @@
                  aria-label="Retirer les couches de l’extérieur vers l’intérieur" />
           <p id="layer-rail-status" role="status" aria-live="polite">Toutes les couches</p>
         </aside>
+        <button type="button" id="isolation-back" hidden data-i18n="backToBody">← Retour</button>
         <div id="zoom-overlay" role="group" aria-label="Zoom">
           <button type="button" id="zoom-in" aria-label="Zoomer" title="Zoomer">+</button>
           <button type="button" id="zoom-out" aria-label="Dézoomer" title="Dézoomer">−</button>
@@ -255,6 +266,7 @@
         <div id="selection-popup" hidden role="dialog" aria-modal="false" data-i18n-attrs="aria-label:popupLabel" aria-label="Détails de la structure">
           <button type="button" id="selection-close" data-i18n-attrs="aria-label:closeSelection" aria-label="Fermer la sélection">×</button>
           <h2 id="selection-name"></h2>
+          <button type="button" id="selection-isolate" hidden aria-pressed="false" data-i18n="isolateOrgan">Isoler cet organe</button>
         </div>
       </section>
     </main>
