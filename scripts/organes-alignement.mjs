@@ -35,6 +35,18 @@ for (const entree of manifeste.organes) {
   const t = [0, 0, 0];
   let det = 0, orig = 0;
   const boites = [];
+  const centresPieces = [];
+  for (const mesh of doc.getRoot().listMeshes()) {
+    const pos = mesh.listPrimitives()[0]?.getAttribute('POSITION');
+    if (!pos) continue;
+    const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < pos.getCount(); i++) {
+      pos.getElement(i, t);
+      for (let k = 0; k < 3; k++) { if (t[k] < mn[k]) mn[k] = t[k]; if (t[k] > mx[k]) mx[k] = t[k]; }
+    }
+    centresPieces.push({ nom: mesh.getName(), c: [0, 1, 2].map((k) => (mn[k] + mx[k]) / 2) });
+  }
+  const centreOrganeX = centresPieces.reduce((a, x) => a + x.c[0], 0) / Math.max(1, centresPieces.length);
   for (const mesh of doc.getRoot().listMeshes()) {
     const pos = mesh.listPrimitives()[0]?.getAttribute('POSITION');
     if (!pos) continue;
@@ -54,6 +66,8 @@ for (const entree of manifeste.organes) {
       bbox: { min: mn.map((v) => +v.toFixed(4)), max: mx.map((v) => +v.toFixed(4)) },
       ecartCentre_mm: cq ? +Math.hypot(...c.map((v, k) => v - cq.c[k])).toFixed(1) : null,
       ecartTaille_mm: cq ? taille.map((v, k) => +((v - cq.taille[k]) * 1000).toFixed(1)) : null,
+      coteOK: cq && Math.abs(c[0] - centreOrganeX) > 0.015 && Math.abs(cq.c[0] - centreOrganeX) > 0.015
+        ? Math.sign(c[0] - centreOrganeX) === Math.sign(cq.c[0] - centreOrganeX) : null,
     });
     boites.push({ min: mn, max: mx });
   }
@@ -73,6 +87,7 @@ rapport.gates = {
   original: rapport.pieces.filter((p) => p.representation === 'original').length,
   ecartCentreMax_mm: Math.max(...rapport.pieces.map((p) => p.ecartCentre_mm ?? 0)),
   piecesAuDelaDe5mm: rapport.pieces.filter((p) => (p.ecartCentre_mm ?? 0) > 5).length,
+  coteKO: rapport.pieces.filter((p) => p.coteOK === false).map((p) => p.organe + ':' + p.nom),
 };
 writeFileSync(path.join(ROOT, 'docs/analyses/organes-alignement.json'), JSON.stringify(rapport, null, 2));
 console.log(JSON.stringify(rapport.gates, null, 1));

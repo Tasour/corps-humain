@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-29T07:12:46.421Z",
+  "date": "2026-11-29T07:33:32.212Z",
   "seuilCouverture": 50,
   "organes": [
     {
@@ -82,7 +82,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "reins",
@@ -101,7 +102,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "reins",
@@ -120,7 +122,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "reins",
@@ -139,7 +142,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "reins",
@@ -162,7 +166,8 @@
         -4.6,
         -168.7,
         -12.2
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "reins",
@@ -185,7 +190,8 @@
         -22.7,
         -173,
         -25.8
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "reins",
@@ -204,7 +210,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "reins",
@@ -223,7 +230,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -246,7 +254,8 @@
         -11.3,
         9.6,
         7.1
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "coeur",
@@ -269,7 +278,8 @@
         -15.4,
         -2.3,
         4.1
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -292,7 +302,8 @@
         -50.3,
         -32.1,
         -38.4
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "coeur",
@@ -315,7 +326,8 @@
         0.9,
         5.9,
         -7.7
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -338,7 +350,8 @@
         -4.9,
         0.5,
         -6.3
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -361,7 +374,8 @@
         -5.8,
         -3.8,
         -4.9
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -384,7 +398,8 @@
         7.7,
         0.2,
         0
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -407,7 +422,8 @@
         5.7,
         -2.6,
         3.4
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -430,7 +446,8 @@
         3.6,
         1.4,
         3.1
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -453,7 +470,8 @@
         11,
         18,
         13
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "coeur",
@@ -476,7 +494,8 @@
         -7.1,
         1.7,
         1.9
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -499,7 +518,8 @@
         -2.9,
         -1.3,
         2
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -522,7 +542,8 @@
         4.8,
         15.5,
         8
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -545,7 +566,8 @@
         -10,
         31.1,
         -5.2
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "coeur",
@@ -568,7 +590,8 @@
         1.1,
         15.8,
         15.6
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "foie",
@@ -591,7 +614,8 @@
         -9.1,
         24.3,
         -19
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "foie",
@@ -614,7 +638,8 @@
         -5.1,
         -7.8,
         -5.9
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "foie",
@@ -637,7 +662,8 @@
         25.1,
         14.7,
         -5.4
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "foie",
@@ -660,7 +686,8 @@
         9.8,
         -10.2,
         -9.1
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "foie",
@@ -683,7 +710,8 @@
         10.7,
         0.5,
         -40.5
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "foie",
@@ -706,7 +734,8 @@
         17,
         -0.6,
         -37.2
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "foie",
@@ -729,7 +758,8 @@
         12,
         18.2,
         19.3
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "foie",
@@ -752,7 +782,8 @@
         23.4,
         12,
         -22.7
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "foie",
@@ -775,7 +806,8 @@
         -17.7,
         19,
         -55.4
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -794,7 +826,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -813,7 +846,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -832,7 +866,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -851,7 +886,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -870,7 +906,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -889,7 +926,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -908,7 +946,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -927,7 +966,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -946,7 +986,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -965,7 +1006,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -984,7 +1026,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1003,7 +1046,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1022,7 +1066,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1041,7 +1086,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1060,7 +1106,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1079,7 +1126,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1102,7 +1150,8 @@
         -11.6,
         29.3,
         25.5
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1121,7 +1170,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1140,7 +1190,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1159,7 +1210,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1178,7 +1230,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1201,7 +1254,8 @@
         -21.6,
         -33.3,
         22.7
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1224,7 +1278,8 @@
         13.8,
         13.9,
         7.8
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "poumons",
@@ -1247,7 +1302,8 @@
         4.9,
         0,
         -2.6
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "poumons",
@@ -1270,7 +1326,8 @@
         -3.5,
         -25.4,
         -33.3
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "poumons",
@@ -1293,7 +1350,8 @@
         11.5,
         52.5,
         -6.7
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "poumons",
@@ -1316,7 +1374,8 @@
         6.4,
         -8.3,
         -10.4
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "poumons",
@@ -1335,7 +1394,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1354,7 +1414,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1373,7 +1434,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1392,7 +1454,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "poumons",
@@ -1411,7 +1474,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "cerveau",
@@ -1434,7 +1498,8 @@
         51,
         27.3,
         31.2
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "cerveau",
@@ -1457,7 +1522,8 @@
         -6.6,
         -4.4,
         0
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "cerveau",
@@ -1480,7 +1546,8 @@
         43.5,
         7.1,
         15.1
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "cerveau",
@@ -1503,7 +1570,8 @@
         55.6,
         19.7,
         34.9
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "cerveau",
@@ -1526,7 +1594,8 @@
         45.2,
         -5.2,
         12
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "cerveau",
@@ -1549,7 +1618,8 @@
         54.9,
         18.8,
         34
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "cerveau",
@@ -1572,7 +1642,8 @@
         56.8,
         7.3,
         -2.4
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "intestin",
@@ -1595,7 +1666,8 @@
         -8.9,
         -4.2,
         16.3
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "intestin",
@@ -1614,7 +1686,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "intestin",
@@ -1637,7 +1710,8 @@
         27.9,
         61.4,
         9.1
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "intestin",
@@ -1660,7 +1734,8 @@
         -24.8,
         -36.3,
         -14.2
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "intestin",
@@ -1683,7 +1758,8 @@
         51.9,
         0,
         17.5
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "intestin",
@@ -1706,7 +1782,8 @@
         11.9,
         -31.9,
         -20.2
-      ]
+      ],
+      "coteOK": true
     },
     {
       "organe": "intestin",
@@ -1729,7 +1806,8 @@
         11.4,
         -12.3,
         -9.7
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "pancréas",
@@ -1752,7 +1830,8 @@
         -4.1,
         15.5,
         5.6
-      ]
+      ],
+      "coteOK": null
     },
     {
       "organe": "pancréas",
@@ -1771,7 +1850,8 @@
         ]
       },
       "ecartCentre_mm": null,
-      "ecartTaille_mm": null
+      "ecartTaille_mm": null,
+      "coteOK": null
     },
     {
       "organe": "pancréas",
@@ -1794,7 +1874,8 @@
         -10.9,
         0.2,
         0
-      ]
+      ],
+      "coteOK": null
     }
   ],
   "methode": {
@@ -1807,6 +1888,7 @@
     "detailed": 78,
     "original": 3,
     "ecartCentreMax_mm": 0.1,
-    "piecesAuDelaDe5mm": 0
+    "piecesAuDelaDe5mm": 0,
+    "coteKO": []
   }
 }

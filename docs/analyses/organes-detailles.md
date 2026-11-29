@@ -168,3 +168,33 @@ sont masquées en vue organes et réapparaissent avec le squelette.
 raccorde pas aux manchons de la source (tube flottant de 34 cm constaté en
 capture). On garde la géométrie honnête de la source.
 
+
+## ICP testé et rejeté (2026-11-29)
+
+Un ICP point-à-point contraint par les noms (échantillons de surface, rejet
+au-delà de 25 mm, similarité bornée 0,95–1,05) a été implémenté et mesuré à
+partir des GLB publiés :
+
+| Organe | RMS avant | RMS après ICP |
+|---|---:|---:|
+| cœur | 6,26 mm | 12,73 mm |
+| pancréas | 6,69 mm | 14,86 mm |
+| cerveau | 10,83 mm | 20,70 mm |
+| reins | 11,30 mm | 14,63 mm |
+| poumons | 11,76 mm | 16,24 mm |
+| foie | 12,85 mm | 16,01 mm |
+| intestin | 13,80 mm | 14,45 mm |
+
+**Dégradation sur les 7 organes** : les correspondances les plus proches
+apparient des surfaces qui n'ont pas la même forme, et l'ICP tire l'organe vers
+elles. Le recalage mesuré (translation + échelle bornée) reste donc la méthode
+retenue. L'ICP ne redeviendra utile qu'avec des points homologues explicites
+(landmarks nommés), pas des plus proches voisins.
+
+## Côté anatomique
+
+Métrique recalculée dans `organes-alignement.json` : signe du centroïde de la
+pièce contre signe de la coque, uniquement si les deux sont à plus de 15 mm du
+plan sagittal de l'organe (les structures médianes n'ont pas de côté).
+Résultat : **0 pièce du mauvais côté**.
+

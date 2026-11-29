@@ -263,6 +263,27 @@ function corrigerPieces(doc, organe, reps) {
     decaler(i, d);
     faites.push({ piece: i.nom, deplacement_mm: +mm.toFixed(1), applique_mm: d.map((v) => +(v * 1000).toFixed(1)) });
   }
+  /* Côté anatomique : si le centroïde d'une pièce est du mauvais côté du plan
+   * sagittal de l'organe, on la miroite autour de ce plan. C'est une erreur
+   * d'attribution de la source (surrénale gauche à droite, bronche BVIII),
+   * pas un décalage : la translater ne corrigerait rien. */
+  for (const i of infos) {
+    if (!i.coque) continue;
+    const cx = centreOrgane[0];
+    const attendu = Math.sign(i.coque.c[0] - cx);
+    const actuel = Math.sign(i.boite.c[0] - cx);
+    if (!attendu || !actuel || attendu === actuel) continue;
+    const dist = Math.abs(i.boite.c[0] - cx) * 1000;
+    const distCoque = Math.abs(i.coque.c[0] - cx) * 1000;
+    /* Structures médianes (tronc cérébral, duodénum) : le signe ne veut rien
+     * dire à moins de 15 mm du plan sagittal, des deux côtés. */
+    if (dist < 15 || distCoque < 15) continue;
+    const { arr } = i.boite;
+    for (let n = 0; n < i.pos.getCount(); n++) arr[n * 3] = 2 * cx - arr[n * 3];
+    i.pos.setArray(arr);
+    i.boite = boiteDe(i.pos);
+    faites.push({ piece: i.nom, miroir: true, distancePlan_mm: +dist.toFixed(1) });
+  }
   return faites;
 }
 
