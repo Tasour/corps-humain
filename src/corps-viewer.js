@@ -1952,7 +1952,7 @@ export function initCorpsViewer() {
       setPreset(kind);
       /* Le preset « Organes » charge les organes détaillés : c'est ce qu'on
        * veut voir à ce moment-là, sans avoir à trouver le bouton Réglages. */
-      if (kind === 'organs' && !detailActif) activerDetails();
+      if (kind === 'organs') { if (detailActif) cadrerOrganes(); else activerDetails(); }
     });
   }
   document.getElementById('quality-retry')?.addEventListener('click', () => upgradeToMax());
@@ -2066,6 +2066,7 @@ export function initCorpsViewer() {
       }
       setDetailStatut(manifeste.organes.length + ' organes détaillés · ' + (manifeste.totalKo / 1024).toFixed(1) + ' Mo', 'actif');
       if (window.__corps) window.__corps.details = { actif: true, organes: manifeste.organes.map((o) => o.organe) };
+      cadrerOrganes();
     } catch (error) {
       detailActif = false;
       if (bouton) bouton.setAttribute('aria-pressed', 'false');
@@ -2075,6 +2076,23 @@ export function initCorpsViewer() {
       detailEnCours = false;
       need = true; wake();
     }
+  }
+  /* Cadre la vue sur les organes : sans cela ils restent petits au centre du
+   * corps et l'utilisateur croit qu'ils n'ont pas changé. */
+  function cadrerOrganes() {
+    if (!detailGroup) return;
+    const boite = new THREE.Box3();
+    detailGroup.traverse((o) => { if (o.isMesh) boite.expandByObject(o); });
+    if (boite.isEmpty()) return;
+    const centre = boite.getCenter(new THREE.Vector3());
+    const taille = boite.getSize(new THREE.Vector3());
+    const offset = camera.position.clone().sub(ccTarget());
+    const dir = offset.lengthSq() > 1e-6 ? offset.normalize() : new THREE.Vector3(0, 0, 1);
+    const distance = Math.max(0.9, taille.length() * 1.15);
+    setLook(centre.clone().add(dir.clone().multiplyScalar(distance)), centre);
+    setZoom(fitZoomFor(boite));
+    pivotBody = 'item'; updatePivotIndicator();
+    need = true; wake();
   }
   function desactiverDetails() {
     detailActif = false;
