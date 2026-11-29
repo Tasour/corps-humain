@@ -5,7 +5,7 @@
  * Poids mesurés sur le fichier écrit, jamais estimés. */
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, KHRDracoMeshCompression as DracoMeshCompression } from '@gltf-transform/extensions';
-import { dedup, prune, weld, textureCompress } from '@gltf-transform/functions';
+import { dedup, mergeDocuments, prune, unpartition, weld, textureCompress } from '@gltf-transform/functions';
 import draco3d from 'draco3dgltf';
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
@@ -72,6 +72,52 @@ function famillesAnatomiques() {
 }
 const FAMILLES = famillesAnatomiques();
 
+/* Structures osseuses du crâne classées dans la couche organes : sans cela,
+ * la base du crâne et les ailes du sphénoïde restent visibles autour du
+ * cerveau. On les cache en vue organes ; elles réapparaissent avec le
+ * squelette. */
+const HORS_ORGANES = (() => {
+  const set = new Set();
+  for (const s of MODEL_STRUCTURES) {
+    if (s.subsystem !== '1: Skeletal system') continue;
+    const y = (s.bounds.min[1] + s.bounds.max[1]) / 2;
+    if (y < 1.25) continue;
+    set.add(canon(s.en));
+    if (s.side === 'left') { set.add(canon(s.en) + 'l'); set.add(canon(s.en) + 'left'); }
+    if (s.side === 'right') { set.add(canon(s.en) + 'r'); set.add(canon(s.en) + 'right'); }
+  }
+  return [...set];
+})();
+
+/* Une seule représentation par structure : le maillage détaillé n'est gardé
+ * que s'il couvre au moins la moitié de la coque d'origine. En dessous, la
+ * coque d'origine reste affichée et la pièce détaillée est masquée — jamais
+ * deux géométries au même endroit. */
+const SEUIL_COUVERTURE = 50;
+function representations(organe, meshes) {
+  const fichier = path.join(ROOT, 'docs/analyses/organes-rapport-' + organe + '.json');
+  const rapport = existsSync(fichier) ? JSON.parse(readFileSync(fichier, 'utf8')) : null;
+  const parNom = new Map((rapport?.pieces || []).map((x) => [x.nom, x]));
+  const map = new Map();
+  for (const { nom, diag } of meshes) {
+    const x = parNom.get(nom);
+    const couverture = x?.couverture ?? 0;
+    const cq = coqueDe(nom);
+    const diagCoque = cq ? Math.hypot(...cq.taille) : 0;
+    /* Une pièce n'est remplacée par sa coque d'origine que si cette coque est
+     * une structure nettement plus grande (uretère, bronche, feuillet) : une
+     * pièce de même taille (lobe, segment, ventricule) doit rester détaillée,
+     * sinon la surface de l'organe devient une mosaïque beige et trouée. */
+    const remplacable = diagCoque > 0 && diag > 0 && diagCoque / diag > 1.5;
+    const garde = !!x && couverture >= SEUIL_COUVERTURE && (x.airePiece_cm2 ?? 0) > 0.1;
+    map.set(nom, {
+      representation: garde ? 'detailed' : (remplacable || couverture < 5 ? 'original' : 'detailed'),
+      couverture: x?.couverture ?? null,
+    });
+  }
+  return map;
+}
+
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
   'draco3d.decoder': await draco3d.createDecoderModule(),
   'draco3d.encoder': await draco3d.createEncoderModule(),
@@ -132,14 +178,15 @@ function boiteDe(pos) {
   }
   return { arr, c: [0, 1, 2].map((k) => (mn[k] + mx[k]) / 2), taille: [0, 1, 2].map((k) => mx[k] - mn[k]) };
 }
-function corrigerPieces(doc, organe) {
+function corrigerPieces(doc, organe, reps) {
   const regle = REGLES[organe];
   const meshes = doc.getRoot().listMeshes().filter((m) => m.listPrimitives()[0]?.getAttribute('POSITION'));
   if (!regle || !meshes.length) return [];
   const infos = meshes.map((mesh) => {
     const pos = mesh.listPrimitives()[0].getAttribute('POSITION');
     return { pos, nom: mesh.getName() || '', boite: boiteDe(pos), coque: coqueDe(mesh.getName() || '') };
-  });
+  }).filter((i) => reps?.get(i.nom)?.representation !== 'original');
+  if (!infos.length) return [];
   const comparable = (i) => {
     if (!i.coque) return false;
     const ratio = [0, 1, 2].map((k) => i.boite.taille[k] / Math.max(1e-6, i.coque.taille[k]));
@@ -219,17 +266,69 @@ function corrigerPieces(doc, organe) {
   return faites;
 }
 
+/* Pédicule cardiaque : la source s'arrête en manchons coupés (quatre bouches
+ * aortiques, caves ouvertes). On publie un petit GLB des gros vaisseaux
+ * d'origine, affiché seulement en isolement du cœur. */
+async function construirePedicule() {
+  const motifs = /^(Ascending aorta|Thoracic aorta|Abdominal aorta|Pulmonary trunk|Bifurcation of pulmonary trunk|Brachiocephalic trunk|Superior vena cava|Inferior vena cava.*|Right brachiocephalic vein|Left brachiocephalic vein)$/i;
+  const docs = [];
+  for (const f of ['arteries.glb', 'veins.glb']) {
+    const chemin = path.join(ROOT, 'dist/docs/models/male', f);
+    if (!existsSync(chemin)) continue;
+    const d = await io.read(chemin);
+    for (const mesh of [...d.getRoot().listMeshes()]) {
+      if (!motifs.test((mesh.getName() || '').trim().replace(/.d+$/, ''))) mesh.dispose();
+    }
+    if (!d.getRoot().listMeshes().length) continue;
+    await d.transform(dedup(), prune(), weld());
+    docs.push(d);
+  }
+  if (!docs.length) return null;
+  const base = docs[0];
+  for (const d of docs.slice(1)) mergeDocuments(base, d);
+  /* Plusieurs tampons après fusion : GLB n'en accepte qu'un. */
+  await base.transform(prune(), dedup(), unpartition());
+  const noms = [];
+  for (const mesh of base.getRoot().listMeshes()) {
+    const nom = (mesh.getName() || '').replace(/.d+$/, '');
+    mesh.setName(nom);
+    if (!noms.includes(nom)) noms.push(nom);
+  }
+  const draco = base.createExtension(DracoMeshCompression).setRequired(true);
+  draco.setEncoderOptions({ method: DracoMeshCompression.EncoderMethod.EDGEBREAKER, encodeSpeed: 5, decodeSpeed: 5, quantizePosition: 14, quantizeNormal: 10 });
+  const fichier = path.join(DEST, 'pedicule-coeur.glb');
+  await io.write(fichier, base);
+  const octets = readFileSync(fichier).length;
+  console.log('pédicule'.padEnd(10), String(Math.round(octets / 1024)).padStart(5), 'Ko |', noms.length, 'vaisseaux');
+  return {
+    fichier: 'organes-detailles/pedicule-coeur.glb', octets, ko: +(octets / 1024).toFixed(1),
+    pieces: noms, sha256: createHash('sha256').update(readFileSync(fichier)).digest('hex'),
+  };
+}
+
 /* Manifeste fusionné : publier un seul organe ne doit pas effacer les autres
  * entrées (piège rencontré : manifeste réduit à 1 organe). */
 const FICHIER_MANIFESTE = path.join(DEST, 'manifest.json');
 const ancienManifeste = existsSync(FICHIER_MANIFESTE)
   ? JSON.parse(readFileSync(FICHIER_MANIFESTE, 'utf8')) : null;
 const manifeste = { genere: new Date().toISOString(), source: 'thebuggeddev/anatomy (Tripo AI) — licence à établir', organes: [] };
+/* Pédicule non publié : les gros vaisseaux d'origine ne se raccordent pas aux
+ * manchons de la source (aorte flottante de 34 cm, caves décalées). On préfère
+ * la géométrie honnête de la source à un montage visiblement faux. Le code
+ * d'extraction reste en place pour quand un recalage des vaisseaux existera. */
+manifeste.pedicule = null;
 for (const organe of ORGANES) {
   const entree = path.join(SRC, organe, organe + '-lod0.glb');
   if (!existsSync(entree)) { console.log(organe.padEnd(10), 'absent — ignoré'); continue; }
   const doc = await io.read(entree);
-  const corrections = corrigerPieces(doc, organe);
+  const infosPieces = doc.getRoot().listMeshes().map((m) => {
+    const pos = m.listPrimitives()[0]?.getAttribute('POSITION');
+    if (!pos) return null;
+    const b = boiteDe(pos);
+    return { nom: m.getName() || '', diag: Math.hypot(...b.taille) };
+  }).filter((x) => x && x.nom);
+  const reps = representations(organe, infosPieces);
+  const corrections = corrigerPieces(doc, organe, reps);
   await doc.transform(
     dedup(), prune(), weld(),
     textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [1024, 1024], quality: 82 }),
@@ -242,9 +341,12 @@ for (const organe of ORGANES) {
   await io.write(fichier, doc);
   const octets = readFileSync(fichier).length;
   const pieces = [];
+  const originaux = [];
   let tris = 0;
   for (const mesh of doc.getRoot().listMeshes()) {
-    pieces.push(mesh.getName());
+    const nom = mesh.getName();
+    if (reps.get(nom)?.representation === 'original') originaux.push(nom);
+    else pieces.push(nom);
     for (const prim of mesh.listPrimitives()) {
       const pos = prim.getAttribute('POSITION'); const idx = prim.getIndices();
       tris += (idx ? idx.getCount() : pos.getCount()) / 3;
@@ -253,8 +355,13 @@ for (const organe of ORGANES) {
   const textures = doc.getRoot().listTextures().map((t) => ({ mime: t.getMimeType(), octets: t.getImage()?.byteLength || 0 }));
   manifeste.organes.push({
     organe, fichier: 'organes-detailles/' + organe + '.glb', octets, ko: +(octets / 1024).toFixed(1),
-    triangles: Math.round(tris), pieces: pieces.length, noms: pieces, textures,
-    famille: FAMILLES[organe] || [], corrections,
+    triangles: Math.round(tris), pieces: pieces.length, noms: pieces, originaux,
+    piecesDetail: [...reps].map(([nom, v]) => ({ nom, ...v })),
+    textures,
+    famille: (FAMILLES[organe] || []).filter((k) => !new Set(originaux.map(canon)).has(k)),
+    familleComplete: FAMILLES[organe] || [],
+    horsOrganes: HORS_ORGANES,
+    corrections,
     sha256: createHash('sha256').update(readFileSync(fichier)).digest('hex'),
   });
   console.log(organe.padEnd(10), String(Math.round(octets / 1024)).padStart(5), 'Ko |', String(Math.round(tris)).padStart(7), 'tris |', String(pieces.length).padStart(2), 'pièces |', textures.map((t) => Math.round(t.octets / 1024) + ' Ko').join(' + '));

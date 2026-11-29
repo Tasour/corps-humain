@@ -140,3 +140,31 @@ valvulaires) reçoivent une correction individuelle. Les corrections sont
   parahippocampal) et 2 pièces vides : revue anatomique à faire.
 - Vaisseaux tronqués du cœur : géométrie de la source.
 
+
+## Alignement v2 — représentation unique (2026-11-29)
+
+Mesures produites par `scripts/organes-alignement.mjs` →
+`docs/analyses/organes-alignement.json`.
+
+| Contrôle | Valeur |
+|---|---|
+| Pièces détaillées publiées | **81** (dont 5 vaisseaux du pédicule non publié) |
+| Représentation **detailed** | **78** |
+| Représentation **originale conservée** | **3** : urètre gauche, urètre droit, feuillet mitral postérieur |
+| Écart de centre après recalage | ≤ **0,1 mm** (par construction ; ne mesure pas la forme) |
+| Pièces à plus de 5 mm | **0** |
+
+Règle appliquée : une pièce n'est remplacée par sa coque d'origine que si
+cette coque est une **structure nettement plus grande** (rapport de diagonale
+> 1,5) ou si la couverture est quasi nulle. Les lobes, segments, ventricules et
+gyri restent détaillés même partiellement couverts — sinon la surface de
+l'organe devient une mosaïque beige et trouée (constaté et corrigé en capture).
+
+**Os du crâne** : les structures du squelette classées dans la couche organes
+sont masquées en vue organes et réapparaissent avec le squelette.
+
+**Pédicule cardiaque** : extraction des gros vaisseaux implémentée
+(`pedicule-coeur.glb`, 22 Ko) mais **non publiée** : l'aorte d'origine ne se
+raccorde pas aux manchons de la source (tube flottant de 34 cm constaté en
+capture). On garde la géométrie honnête de la source.
+

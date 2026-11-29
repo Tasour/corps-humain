@@ -712,13 +712,28 @@ export function initCorpsViewer() {
           : active.has(o.userData.batchLayer) &&
             !(o.userData.hideWithSkin && active.has('skin')) && !under &&
             !(isolationOrgane && o.userData.batchLayer === 'organs');
+        /* Os du crâne classés dans la couche organes : ils ne doivent pas
+         * apparaître autour du cerveau, mais restent dans le squelette. */
+        if (o.userData.batchLayer === 'organs' && horsOrganesSet.size) {
+          const parts = o.userData.parts || {};
+          const dejaMasques = new Set(detailMasques.get(o) || []);
+          const squelette = active.has('skeleton');
+          for (const id of Object.keys(parts)) {
+            const cle = cleNom(parts[id]?.name);
+            if (!cle || dejaMasques.has(Number(id))) continue;
+            o.setVisibleAt(Number(id), squelette || !horsOrganesSet.has(cle));
+          }
+        }
         if (o.visible) n += o.userData.parts?.length || 0;
         return;
       }
       if (!o.isMesh) return;
       if (o.userData.organeDetaille) {
-        o.visible = active.has('organs') &&
-          (!isolationOrgane || o.userData.organeDetaille === isolationOrgane);
+        const pedicule = !!o.userData.pedicule;
+        const garde = o.userData.representation !== 'original';
+        o.visible = active.has('organs') && garde && (pedicule
+          ? isolationOrgane === 'coeur'
+          : (!isolationOrgane || o.userData.organeDetaille === isolationOrgane));
         if (o.visible) n++;
         return;
       }
@@ -2004,6 +2019,11 @@ export function initCorpsViewer() {
   let detailAuto = true;
   const detailCache = new Map();
   const detailMasques = new Map();
+  /* Représentation retenue par pièce et structures osseuses à ne pas montrer
+   * en vue organes : toutes deux viennent du manifeste publié. */
+  const representationParPiece = new Map();
+  let horsOrganesSet = new Set();
+  let detailPedicule = null;
   const setDetailStatut = (texte, etat) => {
     const el = document.getElementById('detail-status');
     if (!el) return;
@@ -2047,6 +2067,7 @@ export function initCorpsViewer() {
           }
           o.userData.layer = 'organs';
           o.userData.organeDetaille = organe;
+          if (representationParPiece.get(organe + '|' + cleNom(o.name)) === 'original') o.userData.representation = 'original';
           o.renderOrder = RENDER_ORDER.organs ?? 1;
           if (o.material) { o.material.metalness = 0; o.material.roughness = 0.62; o.material.side = THREE.DoubleSide; }
         });
@@ -2112,6 +2133,10 @@ export function initCorpsViewer() {
       for (const entree of manifeste.organes) {
         for (const nom of entree.noms || []) organeParNom.set(cleNom(nom), entree.organe);
         for (const nom of entree.famille || []) organeParNom.set(cleNom(nom), entree.organe);
+        for (const piece of entree.piecesDetail || []) {
+          representationParPiece.set(entree.organe + '|' + cleNom(piece.nom), piece.representation);
+        }
+        for (const nom of entree.horsOrganes || []) horsOrganesSet.add(nom);
       }
       if (!detailGroup) detailGroup = new THREE.Group();
       detailGroup.name = 'organes-detailles';
@@ -2128,6 +2153,35 @@ export function initCorpsViewer() {
         setDetailStatut(entree.organe + ' chargé (' + Math.round(octets / 1024) + ' Ko)', 'chargement');
         need = true; wake();
       }
+      /* Pédicule cardiaque : gros vaisseaux d'origine, affichés uniquement en
+       * isolement du cœur pour ne pas laisser l'aorte en manchons coupés. */
+      if (manifeste.pedicule && !detailPedicule) {
+        try {
+          const gltf = await detailChargeur.loadAsync('./docs/models/' + manifeste.pedicule.fichier);
+          detailPedicule = new THREE.Group();
+          detailPedicule.name = 'detail-pedicule-coeur';
+          gltf.scene.traverse((o) => {
+            if (!o.isMesh) return;
+            o.userData.layer = 'organs';
+            o.userData.organeDetaille = 'coeur';
+            o.userData.pedicule = true;
+            o.renderOrder = RENDER_ORDER.organs ?? 1;
+            /* Les vaisseaux d'origine n'ont pas de matériau (couleur portée par
+             * les sommets, perdue à l'extraction) : on distingue artères et
+             * veines pour ne pas afficher un cylindre blanc. */
+            const veine = /vein|vena cava/i.test(o.name || '');
+            o.material = new THREE.MeshStandardMaterial({
+              color: veine ? 0x4a6fa5 : 0xb2453f,
+              metalness: 0, roughness: 0.62, side: THREE.DoubleSide,
+            });
+          });
+          detailPedicule.add(gltf.scene);
+          detailGroup.add(detailPedicule);
+        } catch (erreur) {
+          detailPedicule = null;
+          console.warn('Pédicule cardiaque indisponible :', erreur?.message || erreur);
+        }
+      }
       /* Preuve de texture : un GLB peut se charger sans que three applique
        * sa carte (extension webp refusée, matériau écrasé). On le dit. */
       let pieces = 0, texturees = 0;
@@ -2135,7 +2189,14 @@ export function initCorpsViewer() {
       if (pieces && texturees === 0) console.warn('[organes] aucune carte de couleur appliquée sur', pieces, 'pièces');
       const note = pieces ? ' · textures ' + texturees + '/' + pieces : '';
       setDetailStatut(manifeste.organes.length + ' organes détaillés · ' + (manifeste.totalKo / 1024).toFixed(1) + ' Mo' + note, 'actif');
-      if (window.__corps) window.__corps.details = { actif: true, organes: manifeste.organes.map((o) => o.organe) };
+      /* Les visibilités (représentation retenue, os hors organes, pédicule)
+       * ne s'appliquent qu'au prochain apply : on le force ici, sinon coques
+       * d'origine et pièces détaillées se superposent au premier affichage. */
+      apply();
+      if (window.__corps) window.__corps.details = {
+        actif: true, organes: manifeste.organes.map((o) => o.organe),
+        pedicule: !!manifeste.pedicule, originaux: manifeste.organes.reduce((a, o) => a + (o.originaux?.length || 0), 0),
+      };
       cadrerOrganes();
     } catch (error) {
       detailActif = false;
@@ -2198,8 +2259,8 @@ export function initCorpsViewer() {
     /* On cadre la pièce cliquée quand elle est connue : demander le cervelet
      * ne doit pas recadrer tout l'encéphale. */
     const boite = new THREE.Box3();
-    if (mesh && mesh.geometry) boite.expandByObject(mesh);
-    if (boite.isEmpty()) detailCache.get(organe)?.traverse((o) => { if (o.isMesh) boite.expandByObject(o); });
+    detailCache.get(organe)?.traverse((o) => { if (o.isMesh && o.visible) boite.expandByObject(o); });
+    if (organe === 'coeur') detailPedicule?.traverse((o) => { if (o.isMesh) boite.expandByObject(o); });
     cadrerBoite(boite);
     const popup = document.getElementById('selection-popup');
     if (popup) popup.hidden = true;
