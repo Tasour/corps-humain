@@ -1,5 +1,5 @@
 {
-  "genere": "2026-11-29T06:36:22.475Z",
+  "genere": "2026-11-29T06:40:28.427Z",
   "source": "thebuggeddev/anatomy (Tripo AI) — licence à établir",
   "organes": [
     {
@@ -267,8 +267,8 @@
     {
       "organe": "poumons",
       "fichier": "organes-detailles/poumons.glb",
-      "octets": 807888,
-      "ko": 789,
+      "octets": 807872,
+      "ko": 788.9,
       "triangles": 150000,
       "pieces": 32,
       "noms": [
@@ -384,19 +384,23 @@
       "corrections": [
         {
           "portee": "organe",
+          "echelle": 1.129
+        },
+        {
+          "portee": "organe",
           "applique_mm": [
-            0.8,
-            -16.6,
-            10
+            1.8,
+            -18.1,
+            9
           ]
         }
       ],
-      "sha256": "6ec8d04cfb8996669b0b269b82279d5009025c0fbd356eddc918b39c8de204c8"
+      "sha256": "d9ea5a58acd9c5cff0dd2a159a50ede6e18605def2f5b7c7c3ebf79eb52fb20f"
     },
     {
       "organe": "cerveau",
       "fichier": "organes-detailles/cerveau.glb",
-      "octets": 748480,
+      "octets": 748476,
       "ko": 730.9,
       "triangles": 150000,
       "pieces": 7,
@@ -899,19 +903,23 @@
       "corrections": [
         {
           "portee": "organe",
+          "echelle": 1.069
+        },
+        {
+          "portee": "organe",
           "applique_mm": [
-            11.5,
-            13.5,
-            6
+            1.1,
+            16.4,
+            8.1
           ]
         }
       ],
-      "sha256": "b3071ab49e9a19235a9481561614c445ddecc45d985e5eb0a41cc5ddb3633fcd"
+      "sha256": "78a824287f95a959aee9c25700807f5b5fce5c9918f16ece6e53c76ccf268167"
     },
     {
       "organe": "intestin",
       "fichier": "organes-detailles/intestin.glb",
-      "octets": 670908,
+      "octets": 670916,
       "ko": 655.2,
       "triangles": 150000,
       "pieces": 7,
@@ -948,19 +956,23 @@
       "corrections": [
         {
           "portee": "organe",
+          "echelle": 0.88
+        },
+        {
+          "portee": "organe",
           "applique_mm": [
-            -9.2,
-            21.7,
+            -6.9,
+            23,
             -14.7
           ]
         }
       ],
-      "sha256": "77cf879fdf7a97033f16d5e7a4cca16c0a9b91d4a15056c7ba7f21d4f9a6dc05"
+      "sha256": "e58d9ae0c88b7b8bf7384b2eab85a453c5d8c0e92db69b170c67d49f930ef86a"
     },
     {
       "organe": "pancréas",
       "fichier": "organes-detailles/pancréas.glb",
-      "octets": 822760,
+      "octets": 822744,
       "ko": 803.5,
       "triangles": 150000,
       "pieces": 3,
@@ -996,15 +1008,19 @@
       "corrections": [
         {
           "portee": "organe",
+          "echelle": 0.952
+        },
+        {
+          "portee": "organe",
           "applique_mm": [
-            4.9,
-            3.1,
-            -5.9
+            5.5,
+            3.2,
+            -6
           ]
         }
       ],
-      "sha256": "c6d9684fbec38a1f34d1d7c185608cadae38584333402ce4e4232e52fef376df"
+      "sha256": "3e7abaf73f175839b9af89b4f54f1dc9a822ea215045c879522bcb058d6ee499"
     }
   ],
-  "totalKo": 5304.8
+  "totalKo": 5304.7
 }

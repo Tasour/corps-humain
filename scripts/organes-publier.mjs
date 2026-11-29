@@ -146,7 +146,33 @@ function corrigerPieces(doc, organe) {
     return ratio.every((r) => r > 0.35 && r < 2.6);
   };
   let translation = [0, 0, 0];
+  let echelle = 1;
   if (regle.global !== false) {
+    /* Échelle uniforme : l'IA produit des organes trop petits (cerveau 28 mm
+     * plus court, poumons 26 mm plus étroits) — à taille égale, ils flottent
+     * dans la cage. Médiane des rapports de boîtes, bornée. */
+    const ratios = [];
+    for (const i of infos) {
+      if (!comparable(i)) continue;
+      for (let k = 0; k < 3; k++) ratios.push(i.coque.taille[k] / Math.max(1e-6, i.boite.taille[k]));
+    }
+    if (ratios.length >= 3) {
+      ratios.sort((a, b) => a - b);
+      echelle = Math.min(1.3, Math.max(0.8, ratios[Math.floor(ratios.length / 2)]));
+    }
+    if (Math.abs(echelle - 1) > 0.02) {
+      const centre = [0, 0, 0];
+      for (const i of infos) for (let k = 0; k < 3; k++) centre[k] += i.boite.c[k];
+      for (let k = 0; k < 3; k++) centre[k] /= infos.length;
+      for (const i of infos) {
+        const { arr } = i.boite;
+        for (let n = 0; n < i.pos.getCount(); n++) {
+          for (let k = 0; k < 3; k++) arr[n * 3 + k] = centre[k] + (arr[n * 3 + k] - centre[k]) * echelle;
+        }
+        i.pos.setArray(arr);
+        i.boite = boiteDe(i.pos);
+      }
+    }
     let poids = 0;
     const somme = [0, 0, 0];
     for (const i of infos) {
@@ -160,6 +186,7 @@ function corrigerPieces(doc, organe) {
     if (poids > 0) translation = somme.map((v) => v / poids);
   }
   const faites = [];
+  if (Math.abs(echelle - 1) > 0.02) faites.push({ portee: 'organe', echelle: +echelle.toFixed(3) });
   const decaler = (i, d) => {
     const { arr } = i.boite;
     for (let n = 0; n < i.pos.getCount(); n++) for (let k = 0; k < 3; k++) arr[n * 3 + k] += d[k];
