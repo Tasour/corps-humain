@@ -28,7 +28,7 @@ const canon = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '').rep
 /* Yeux, oreilles, nez, bouche : dans la boîte du crâne mais pas du cerveau. */
 /* Bornes de mot sur les termes courts : « oral » sans \b attrapait
  * « temporal » et excluait tous les gyri temporaux du masque cerveau. */
-const SENSORIEL = /\beye\b|eyeball|cornea|sclera|\biris\b|\blens\b|retina|\bchamber\b|vitreous|conjunctiva|lacrimal|cochlea|tympanic|auditory|stapes|malleus|incus|\bnasal\b|\bnose\b|\boral\b|tongue|tooth|palate|uvula|mouth|salivary|parotid|submandibular|optic nerve|chiasm/i;
+const SENSORIEL = /\beye\b|eyeball|cornea|sclera|\biris\b|\blens\b|retina|\bchamber\b|vitreous|conjunctiva|lacrimal|cochlea|tympanic|auditory|stapes|malleus|incus|\bnasal\b|\bnose\b|\boral\b|tongue|tooth|palate|uvula of palate|mouth|salivary|parotid|submandibular|optic nerve|chiasm/i;
 const MODEL_STRUCTURES = JSON.parse(readFileSync(MODELE, 'utf8')).structures;
 const CENTRES = new Map();
 for (const s of MODEL_STRUCTURES) {
@@ -54,7 +54,20 @@ function famillesAnatomiques() {
     if (/intestin|colon|jejun|ileum|duodenum|cecum|caecum|rectum|appendix|anal canal/i.test(n)) fam.intestin.push(n);
     if (/pancrea/i.test(n)) fam['pancréas'].push(n);
   }
-  for (const k of Object.keys(fam)) fam[k] = [...new Set(fam[k].map(canon))];
+  /* Les noms de maillage portent le côté en suffixe (« Temporal pole.l.001 »)
+   * alors que le manifeste le porte dans un champ : sans ces variantes, tous
+   * les gyri latéralisés restaient visibles. */
+  for (const k of Object.keys(fam)) {
+    const base = new Set(fam[k].map(canon));
+    for (const s of MODEL_STRUCTURES) {
+      if (!s.side) continue;
+      const c = canon(s.en);
+      if (!base.has(c)) continue;
+      if (s.side === 'left') { base.add(c + 'l'); base.add(c + 'left'); }
+      if (s.side === 'right') { base.add(c + 'r'); base.add(c + 'right'); }
+    }
+    fam[k] = [...base];
+  }
   return fam;
 }
 const FAMILLES = famillesAnatomiques();

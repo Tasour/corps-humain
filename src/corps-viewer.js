@@ -2203,6 +2203,9 @@ export function initCorpsViewer() {
     cadrerBoite(boite);
     const popup = document.getElementById('selection-popup');
     if (popup) popup.hidden = true;
+    /* Le contour de sélection resterait dessiné sur l'organe isolé (taches
+     * turquoise) : on le retire en même temps que la popup. */
+    clearSelection();
     const retour = document.getElementById('isolation-back');
     if (retour) { retour.hidden = false; retour.focus({ preventScroll: true }); }
     const bouton = document.getElementById('selection-isolate');
