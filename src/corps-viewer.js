@@ -708,7 +708,7 @@ export function initCorpsViewer() {
       if (o.isBatchedMesh) {
         const under = UNDER_SKIN.has(o.userData.batchLayer) && opaque;
         o.visible = o.userData.altForSkin
-          ? !active.has('skin') && (active.has('skeleton') || active.has('organs'))
+          ? !isolationOrgane && !active.has('skin') && (active.has('skeleton') || active.has('organs'))
           : active.has(o.userData.batchLayer) &&
             !(o.userData.hideWithSkin && active.has('skin')) && !under &&
             !(isolationOrgane && o.userData.batchLayer === 'organs');
@@ -722,8 +722,12 @@ export function initCorpsViewer() {
         if (o.visible) n++;
         return;
       }
+      /* Isolation : les maillages d'organes non regroupés en lots (les
+       * cartilages d'oreille, par exemple) restaient visibles autour du
+       * cerveau isolé. */
+      if (isolationOrgane && o.userData.layer === 'organs') { o.visible = false; return; }
       o.visible = o.userData.altForSkin
-        ? !active.has('skin') && (active.has('skeleton') || active.has('organs'))
+        ? !isolationOrgane && !active.has('skin') && (active.has('skeleton') || active.has('organs'))
         : active.has(o.userData.layer);
       if (o.visible) n++;
     });
@@ -2175,7 +2179,7 @@ export function initCorpsViewer() {
     const nom = cleNom(mesh.name || mesh.userData?.selectionLabel);
     return organeParNom.get(nom) || null;
   }
-  async function isolerOrgane(organe) {
+  async function isolerOrgane(organe, mesh = null) {
     if (!organe) return;
     if (!detailActif) await activerDetails();
     if (!detailActif) return;
@@ -2191,10 +2195,14 @@ export function initCorpsViewer() {
     isolationOrgane = organe;
     for (const b of boxes) b.checked = b.dataset.layer === 'organs';
     sync(); writeUrl(); railSync(); apply();
-    const groupe = detailCache.get(organe);
+    /* On cadre la pièce cliquée quand elle est connue : demander le cervelet
+     * ne doit pas recadrer tout l'encéphale. */
     const boite = new THREE.Box3();
-    groupe?.traverse((o) => { if (o.isMesh) boite.expandByObject(o); });
+    if (mesh && mesh.geometry) boite.expandByObject(mesh);
+    if (boite.isEmpty()) detailCache.get(organe)?.traverse((o) => { if (o.isMesh) boite.expandByObject(o); });
     cadrerBoite(boite);
+    const popup = document.getElementById('selection-popup');
+    if (popup) popup.hidden = true;
     const retour = document.getElementById('isolation-back');
     if (retour) { retour.hidden = false; retour.focus({ preventScroll: true }); }
     const bouton = document.getElementById('selection-isolate');
@@ -2226,8 +2234,9 @@ export function initCorpsViewer() {
   }
   document.getElementById('isolation-back')?.addEventListener('click', () => quitterIsolement());
   document.getElementById('selection-isolate')?.addEventListener('click', () => {
-    const organe = organeDe(selection?.mesh);
-    if (isolationOrgane) quitterIsolement(); else if (organe) isolerOrgane(organe);
+    const mesh = selection?.mesh;
+    const organe = organeDe(mesh);
+    if (isolationOrgane) quitterIsolement(); else if (organe) isolerOrgane(organe, mesh);
   });
   function desactiverDetails(manuel = true) {
     if (manuel) detailAuto = false;

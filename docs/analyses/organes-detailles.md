@@ -101,3 +101,42 @@ pivot exactement comme avant.
 isolement → 1 seul organe, retour → 81 pièces restaurées, 81/81 textures ;
 `test:runtime` budgets inchangés ; `check:modele` 1 989 structures.
 
+
+## Alignements — deuxième passe (2026-11-29)
+
+Mesures faites sur les GLB de transfert et le manifeste du modèle.
+
+### Doublons supprimés
+
+| Cause | Correction | Effet mesuré |
+|---|---|---|
+| Seuil de hauteur seul pour le cerveau | Détection par **motif de nom** (`BRAINISH`), seuil 1,38 m, exclusion des organes des sens | famille cerveau **99 → 110** structures ; 0 tissu cérébral résiduel |
+| `oral` sans borne de mot dans `SENSORIEL` | `\\boral\\b` | « temporal » n'est plus exclu (c'était la cause des gyri en double) |
+| Voies aériennes supérieures absentes de la famille poumons | Ajout de `AIRWAY` (larynx, épiglotte, pharynx, cartilages) | plus de tube beige à côté de la trachée détaillée |
+| Maillages d'organes hors lots pendant l'isolement | Masquage de tout `layer === 'organs'` non détaillé | plus de cartilages d'oreille autour du cerveau isolé |
+| Lots `altForSkin` visibles en isolement | Condition `!isolationOrgane` | plus de coques de peau alternatives |
+
+### Décalages corrigés par translation rigide (poids = aire de la coque)
+
+| Organe | Translation appliquée |
+|---|---|
+| foie | (14,6 ; −13,3 ; −9,9) mm |
+| poumons | (0,8 ; −16,6 ; 10,0) mm |
+| intestin | (−9,2 ; 21,7 ; −14,7) mm |
+| cerveau | (11,5 ; 13,5 ; 6,0) mm |
+| pancréas | (4,9 ; 3,1 ; −5,9) mm |
+| cœur | inchangé (pose déjà juste à 3 mm) |
+
+Translation **globale** uniquement : translater un segment de foie de 56 mm le
+détacherait de ses voisins. Seules les pièces listées explicitement (feuillets
+valvulaires) reçoivent une correction individuelle. Les corrections sont
+écrites dans `manifest.json`.
+
+### Reste ouvert
+
+- Pièces dont la coque est bien plus grande que la pièce (urétères, duodénum) :
+  non translatées, centre non comparable.
+- 3 structures « côté KO » (surrénale gauche, bronche BVIII, gyrus
+  parahippocampal) et 2 pièces vides : revue anatomique à faire.
+- Vaisseaux tronqués du cœur : géométrie de la source.
+

@@ -1,5 +1,5 @@
 {
-  "genere": "2026-11-29T06:06:34.276Z",
+  "genere": "2026-11-29T06:25:38.915Z",
   "source": "thebuggeddev/anatomy (Tripo AI) — licence à établir",
   "organes": [
     {
@@ -87,12 +87,14 @@
         "inferiorleafletofrightatrioventricularvalve",
         "inferiorpapillarymuscleofleftventricle",
         "inferiorpapillarymuscleofrightventricle",
+        "lateralpericardialnodes",
         "leftatrium",
         "leftcoronaryleaflet",
         "leftsemilunarleafletofpulmonaryvalve",
         "leftventricle",
         "noncoronaryleaflet",
         "posteriorleafletofleftatrioventricularvalve",
+        "prepericardialnodes",
         "pulmonarytrunk",
         "rightatrium",
         "rightcoronaryleaflet",
@@ -158,7 +160,7 @@
     {
       "organe": "foie",
       "fichier": "organes-detailles/foie.glb",
-      "octets": 931756,
+      "octets": 931760,
       "ko": 909.9,
       "triangles": 150000,
       "pieces": 9,
@@ -200,14 +202,23 @@
         "righthepaticvein",
         "rightlobeofliver"
       ],
-      "corrections": [],
-      "sha256": "eaec1a70c4ca436709efc4ba1690aef04fd192bfdf1d5edb7955e0927ad54ab3"
+      "corrections": [
+        {
+          "portee": "organe",
+          "applique_mm": [
+            14.6,
+            -13.3,
+            -9.9
+          ]
+        }
+      ],
+      "sha256": "db0ae160a6d1ca32ae6a6745364724f1020189686d233350ede516bd5e8ce469"
     },
     {
       "organe": "poumons",
       "fichier": "organes-detailles/poumons.glb",
-      "octets": 807880,
-      "ko": 788.9,
+      "octets": 807888,
+      "ko": 789,
       "triangles": 150000,
       "pieces": 32,
       "noms": [
@@ -255,28 +266,51 @@
         }
       ],
       "famille": [
+        "aryepiglotticpartofobliquearytenoidmuscle",
+        "arytenoidcartilage",
+        "cricoidcartilage",
+        "epiglottis",
+        "externalpartofthyroarytenoidmuscle",
         "inferiorlobeofleftlung",
         "inferiorlobeofrightlung",
         "inferiortracheobronchialnodes",
+        "laryngopharynx",
+        "lateralcricoarytenoidmuscle",
         "middlelobeofrightlung",
+        "nasopharynx",
+        "oropharynx",
         "paratrachealcervicalnodes",
         "paratrachealthoracicnodes",
+        "pleura",
+        "posteriorcricoarytenoidmuscle",
         "pretrachealnodes",
         "superiorlobeofleftlung",
         "superiorlobeofrightlung",
         "superiortracheobronchialnodes",
+        "thyroepiglotticpartofthyroarytenoidmuscle",
+        "thyroidcartilage",
         "trachea",
+        "transversearytenoidmuscle",
         "leftmainbronchus",
         "rightmainbronchus",
         "tracheobronchialtree"
       ],
-      "corrections": [],
-      "sha256": "7864f50a166e737b13f27660d57a12e10f1801fedd092447e97622ef65fc57b8"
+      "corrections": [
+        {
+          "portee": "organe",
+          "applique_mm": [
+            0.8,
+            -16.6,
+            10
+          ]
+        }
+      ],
+      "sha256": "6ec8d04cfb8996669b0b269b82279d5009025c0fbd356eddc918b39c8de204c8"
     },
     {
       "organe": "cerveau",
       "fichier": "organes-detailles/cerveau.glb",
-      "octets": 748484,
+      "octets": 748480,
       "ko": 730.9,
       "triangles": 150000,
       "pieces": 7,
@@ -301,7 +335,7 @@
       ],
       "famille": [
         "posteriortransversecollateralsulcus",
-        "accessorynucleusofoculomotornerve",
+        "adenohypophysis",
         "amygdaloidbody",
         "angulargyrus",
         "anteriorcommissure",
@@ -323,60 +357,39 @@
         "circularsulcusofinsula",
         "collateralsulcus",
         "corpuscallosum",
-        "culmen",
         "cuneus",
-        "declive",
-        "falxcerebri",
-        "flocculus",
         "foliumofvermis",
         "fornix",
-        "fourthventricle",
-        "globuspallidus",
         "gracilelobule",
-        "habenula",
         "hippocampalcommissure",
         "hippocampus",
-        "inferiorcolliculus",
+        "hypothalamus",
         "inferiorfrontalsulcus",
         "inferioroccipitalgyrusandsulcus",
-        "inferiorsalivatorynucleus",
         "inferiorsemilunarlobule",
+        "inferiortemporalgyrus",
+        "inferiortemporalsulcus",
         "insulasubcentralgyrusandantandpostsulci",
-        "interpeduncularfossa",
         "intraparietalsulcus",
-        "latfisanthorizont",
-        "latfisantvertical",
-        "latfispost",
-        "lateralgeniculatebody",
         "lateraloccipitalgyrusmiddleoccipitalgyrus",
-        "lateralventricle",
+        "lateraloccipitotemporalgyrus",
         "lentiformnucleus",
         "lingualgyrus",
         "lingulaofcerebellum",
         "lunatesulcus",
-        "mamillarybody",
-        "medialgeniculatebody",
+        "medialoccipitotemporalgyrusparahippocampal",
         "medullaoblongata",
         "midbrain",
         "middlefrontalgyrus",
-        "motornucleusoffacialnerve",
-        "motorrootoftrigeminalnerve",
+        "middletemporalgyrus",
+        "neurohypophysis",
         "noduleofvermis",
-        "nucleusambiguus",
-        "nucleusofabducensnerve",
-        "nucleusofaccessorynerve",
-        "nucleusofhypoglossalnerve",
-        "nucleusofoculomotornerve",
-        "nucleusoftrochlearnerve",
         "occipitalpole",
+        "occipitotemporalsulcuslateralpart",
         "olfactorysulcus",
-        "olive",
         "opercularpartofinferiorfrontalgyrus",
-        "optictract",
         "orbitalgyrifrontomarginalgyrusandsulcus",
-        "orbitalgyri",
         "orbitalpartofinferiorfrontalgyrus",
-        "orbitalsulcihshapedorbitalsulci",
         "orbitalsulcilateralorbitalsulcus",
         "paracentralgyrusandsulcus",
         "paracentralsulcus",
@@ -386,7 +399,6 @@
         "postcentralgyrus",
         "postcentralsulcus",
         "posteriorcommissure",
-        "posteriornucleusofvagusnerve",
         "posteriorquadrangularlobule",
         "precentralgyrus",
         "precentralsulcussuperiorpart",
@@ -395,39 +407,55 @@
         "putamen",
         "pyramidofmedullaoblongata",
         "pyramisofvermis",
-        "rednucleus",
-        "sensoryrootoftrigeminalnerve",
-        "septalnuclei",
         "septumpellucidum",
         "straightgyrusgyrusrectus",
         "striamedullaristhalami",
-        "striaterminalis",
         "subparietalsulcus",
         "sulcusintermprimjensen",
         "superiorcerebellarpeduncle",
-        "superiorcolliculus",
         "superiorfrontalgyrus",
         "superiorfrontalsulcus",
         "superioroccipitalgyri",
         "superiorparietallobule",
-        "superiorsalivatorynucleus",
         "superiorsemilunarlobule",
+        "superiortemporalgyruslateralpart",
+        "superiortemporalsulcus",
         "supramarginalgyrus",
+        "temporalplane",
+        "temporalpole",
         "tentoriumcerebelli",
         "thalamus",
-        "thirdventricle",
         "tonsilofcerebellum",
         "transversefrontopolargyrusandsulcus",
         "transverseoccipitalsulcus",
+        "transversetemporalgyri",
         "triangularpartofinferiorfrontalgyrus",
         "tuberofvermis",
-        "vestibularnuclei",
-        "vestibule",
         "wingofcentrallobule",
-        "zonularfibres"
+        "brain",
+        "brainstem",
+        "cerebellum",
+        "cingulategyrus",
+        "epithalamus",
+        "frontalnerve",
+        "inferiorfrontalgyrus",
+        "insula",
+        "internalcapsule",
+        "interventricularforamen",
+        "occipitallobe",
+        "parahippocampalgyrus"
       ],
-      "corrections": [],
-      "sha256": "fd9f58a42d2320f4a4cc87dc72e59f364a7f934eecb454f02ea4e094fe88502d"
+      "corrections": [
+        {
+          "portee": "organe",
+          "applique_mm": [
+            11.5,
+            13.5,
+            6
+          ]
+        }
+      ],
+      "sha256": "b3071ab49e9a19235a9481561614c445ddecc45d985e5eb0a41cc5ddb3633fcd"
     },
     {
       "organe": "intestin",
@@ -466,13 +494,22 @@
         "smallintestine",
         "transversemesocolon"
       ],
-      "corrections": [],
-      "sha256": "8fc0b8b6ef827c8e020c10e14576a929570ea40bb907ef6d0dce754e8b69b231"
+      "corrections": [
+        {
+          "portee": "organe",
+          "applique_mm": [
+            -9.2,
+            21.7,
+            -14.7
+          ]
+        }
+      ],
+      "sha256": "77cf879fdf7a97033f16d5e7a4cca16c0a9b91d4a15056c7ba7f21d4f9a6dc05"
     },
     {
       "organe": "pancréas",
       "fichier": "organes-detailles/pancréas.glb",
-      "octets": 822756,
+      "octets": 822760,
       "ko": 803.5,
       "triangles": 150000,
       "pieces": 3,
@@ -505,9 +542,18 @@
         "posteriorinferiorpancreaticoduodenalartery",
         "posteriorsuperiorpancreaticoduodenalartery"
       ],
-      "corrections": [],
-      "sha256": "b883b4ea8d738f267da2b2de94727791196e932d480b003d9f0dc76f16b66996"
+      "corrections": [
+        {
+          "portee": "organe",
+          "applique_mm": [
+            4.9,
+            3.1,
+            -5.9
+          ]
+        }
+      ],
+      "sha256": "c6d9684fbec38a1f34d1d7c185608cadae38584333402ce4e4232e52fef376df"
     }
   ],
-  "totalKo": 5304.7
+  "totalKo": 5304.8
 }

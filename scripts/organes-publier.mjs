@@ -26,23 +26,31 @@ mkdirSync(DEST, { recursive: true });
 const MODELE = path.join(ROOT, 'public/models/v2/manifest.json');
 const canon = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/\d+$/, '');
 /* Yeux, oreilles, nez, bouche : dans la boîte du crâne mais pas du cerveau. */
-const SENSORIEL = /eye|cornea|sclera|iris|lens|retina|chamber|vitreous|conjunctiva|lacrimal|cochlea|tympanic|auditory|stapes|malleus|incus|nasal|nose|oral|tongue|tooth|palate|uvula|mouth|salivary|parotid|submandibular|optic nerve|chiasm/i;
+/* Bornes de mot sur les termes courts : « oral » sans \b attrapait
+ * « temporal » et excluait tous les gyri temporaux du masque cerveau. */
+const SENSORIEL = /\beye\b|eyeball|cornea|sclera|\biris\b|\blens\b|retina|\bchamber\b|vitreous|conjunctiva|lacrimal|cochlea|tympanic|auditory|stapes|malleus|incus|\bnasal\b|\bnose\b|\boral\b|tongue|tooth|palate|uvula|mouth|salivary|parotid|submandibular|optic nerve|chiasm/i;
 const MODEL_STRUCTURES = JSON.parse(readFileSync(MODELE, 'utf8')).structures;
 const CENTRES = new Map();
 for (const s of MODEL_STRUCTURES) {
   const b = s.bounds;
   CENTRES.set(canon(s.en), [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2]);
 }
+/* Motifs cérébraux : un seuil de hauteur seul laissait 69 structures en
+ * double (gyri temporaux sous 1,47 m). On teste le nom, pas le sous-système. */
+const BRAINISH = /gyrus|sulcus|lobule|cerebell|brain|temporal|occipital|frontal|parietal|insula|hippocamp|amygdal|thalam|hypothalam|putamen|caudate|lentiform|claustrum|fornix|corpus callosum|pons|medulla oblongata|midbrain|tegmentum|vermis|peduncle|cortex|white matter|choroid plexus|pineal|hypophysis|pituitary|aqueduct|commissure|septum pellucidum|internal capsule|optic radiation|basal ganglia|interventricular foramen|cingulate|calcarine|precuneus|cuneus|uncus|operculum/i;
+/* Voies aériennes supérieures : sans elles, le tube beige reste à côté de la
+ * trachée détaillée (le modèle n'a pas de structure « Larynx »). */
+const AIRWAY = /larynx|epiglott|pharynx|vocal cord|arytenoid|cricoid|thyroid cartilage/i;
 function famillesAnatomiques() {
   const fam = { cerveau: [], poumons: [], coeur: [], foie: [], reins: [], intestin: [], pancréas: [] };
   for (const s of MODEL_STRUCTURES) {
     const n = s.en || '';
     const y = (s.bounds.min[1] + s.bounds.max[1]) / 2;
-    if (s.subsystem === '7: Nervous system & Sense organs' && y > 1.47 && !SENSORIEL.test(n)) fam.cerveau.push(n);
-    if (/lung|bronch|trachea/i.test(n)) fam.poumons.push(n);
-    if (s.subsystem === '5: Cardiovascular system' || s.subsystem === 'cardiac' || /^heart$/i.test(n)) fam.coeur.push(n);
+    if (y > 1.38 && BRAINISH.test(n) && !SENSORIEL.test(n) && !/muscle|fascia|bone|node|artery|vein|sinus|dura mater|skin|hair|gland/i.test(n)) fam.cerveau.push(n);
+    if (/lung|bronch|trachea|alveol|pleura/i.test(n) || AIRWAY.test(n)) fam.poumons.push(n);
+    if (s.subsystem === '5: Cardiovascular system' || s.subsystem === 'cardiac' || /^heart$/i.test(n) || /pericard/i.test(n)) fam.coeur.push(n);
     if (/liver|hepatic/i.test(n)) fam.foie.push(n);
-    if (/kidney|renal|ureter|suprarenal|adrenal/i.test(n)) fam.reins.push(n);
+    if (/kidney|renal|ureter|suprarenal|adrenal|nephron/i.test(n)) fam.reins.push(n);
     if (/intestin|colon|jejun|ileum|duodenum|cecum|caecum|rectum|appendix|anal canal/i.test(n)) fam.intestin.push(n);
     if (/pancrea/i.test(n)) fam['pancréas'].push(n);
   }
@@ -60,64 +68,113 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
  * la coque d'origine : sur le cœur, deux feuillets valvulaires flottaient à
  * 14 et 21 mm (anneaux visibles hors du myocarde). On les recentre, rien
  * d'autre — pas de rotation globale, la pose générale est juste à 3 mm. */
-/* `repli` rentre la pièce vers le centre de l'organe après recentrage : sans
- * cela le feuillet, réglé sur le centre de la coque d'origine, ressort en
- * lanières à travers l'épicarde (constaté en capture). */
-const CORRIGER = { coeur: { motif: /leaflet/i, seuil_mm: 10, repli_mm: 14 } };
-function corrigerPieces(doc, organe) {
-  const regle = CORRIGER[organe];
-  if (!regle) return [];
-  const faites = [];
-  /* Centre de l'organe : moyenne des centres de toutes les pièces. */
-  const global = [0, 0, 0];
-  let nPieces = 0;
-  const centres = new Map();
-  for (const mesh of doc.getRoot().listMeshes()) {
-    const pos = mesh.listPrimitives()[0]?.getAttribute('POSITION');
-    if (!pos) continue;
-    const arr = pos.getArray();
-    const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < pos.getCount(); i++) {
-      for (let k = 0; k < 3; k++) {
-        const v = arr[i * 3 + k];
-        if (v < mn[k]) mn[k] = v;
-        if (v > mx[k]) mx[k] = v;
-      }
-    }
-    const c = [0, 1, 2].map((k) => (mn[k] + mx[k]) / 2);
-    centres.set(mesh, c);
-    for (let k = 0; k < 3; k++) global[k] += c[k];
-    nPieces++;
+/* Recalage de publication, mesuré sur les centres de coques d'origine.
+ * 1) translation globale de l'organe, moyenne pondérée par l'aire des écarts
+ *    centre-coque − centre-pièce (corrige foie, poumons, intestin) ;
+ * 2) translation résiduelle par pièce au-delà du seuil, seulement si la pièce
+ *    a une taille comparable à sa coque — un urètre court face à une coque
+ *    longue n'a pas de centre comparable ;
+ * 3) cœur : repli des feuillets vers le centre de l'organe pour qu'ils ne
+ *    ressortent pas en lanières à travers l'épicarde. */
+/* Seules les pièces listées explicitement sont translatées une à une : sur le
+ * foie, un segment décalé de 56 mm ne se « recentre » pas sans se détacher de
+ * ses voisins. Les autres organes ne reçoivent qu'une translation rigide. */
+const REGLES = {
+  coeur: { global: false, seuil_mm: 0, pieces: [{ motif: /leaflet/i, seuil_mm: 10, repli_mm: 14 }] },
+  foie: { global: true, seuil_mm: 0 },
+  poumons: { global: true, seuil_mm: 0 },
+  intestin: { global: true, seuil_mm: 0 },
+  cerveau: { global: true, seuil_mm: 0 },
+  reins: { global: true, seuil_mm: 0 },
+  pancréas: { global: true, seuil_mm: 0 },
+};
+const COQUES = (() => {
+  const map = new Map();
+  for (const s of MODEL_STRUCTURES) {
+    const b = s.bounds;
+    const c = [(b.min[0] + b.max[0]) / 2, (b.min[1] + b.max[1]) / 2, (b.min[2] + b.max[2]) / 2];
+    const taille = [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]];
+    const aire = taille[0] * taille[1] + taille[1] * taille[2] + taille[0] * taille[2];
+    const entree = { c, taille, aire };
+    map.set(canon(s.en) + '|' + (s.side || ''), entree);
+    if (!map.has(canon(s.en))) map.set(canon(s.en), entree);
   }
-  const centreOrgane = global.map((v) => v / Math.max(1, nPieces));
-  for (const mesh of doc.getRoot().listMeshes()) {
-    const nom = mesh.getName() || '';
-    if (!regle.motif.test(nom)) continue;
-    const cible = CENTRES.get(canon(nom));
-    const pos = mesh.listPrimitives()[0]?.getAttribute('POSITION');
-    if (!cible || !pos) continue;
-    const arr = pos.getArray();
-    const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < pos.getCount(); i++) {
-      for (let k = 0; k < 3; k++) {
-        const v = arr[i * 3 + k];
-        if (v < mn[k]) mn[k] = v;
-        if (v > mx[k]) mx[k] = v;
-      }
+  return map;
+})();
+function coqueDe(nom) {
+  const m = /\.(l|r)$/i.exec(nom);
+  const base = m ? nom.slice(0, -2) : nom;
+  const side = m ? (m[1].toLowerCase() === 'l' ? 'left' : 'right') : '';
+  return COQUES.get(canon(base) + '|' + side) || COQUES.get(canon(base)) || COQUES.get(canon(nom)) || null;
+}
+function boiteDe(pos) {
+  const arr = pos.getArray();
+  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.getCount(); i++) {
+    for (let k = 0; k < 3; k++) {
+      const v = arr[i * 3 + k];
+      if (v < mn[k]) mn[k] = v;
+      if (v > mx[k]) mx[k] = v;
     }
-    const d = [0, 1, 2].map((k) => cible[k] - (mn[k] + mx[k]) / 2);
+  }
+  return { arr, c: [0, 1, 2].map((k) => (mn[k] + mx[k]) / 2), taille: [0, 1, 2].map((k) => mx[k] - mn[k]) };
+}
+function corrigerPieces(doc, organe) {
+  const regle = REGLES[organe];
+  const meshes = doc.getRoot().listMeshes().filter((m) => m.listPrimitives()[0]?.getAttribute('POSITION'));
+  if (!regle || !meshes.length) return [];
+  const infos = meshes.map((mesh) => {
+    const pos = mesh.listPrimitives()[0].getAttribute('POSITION');
+    return { pos, nom: mesh.getName() || '', boite: boiteDe(pos), coque: coqueDe(mesh.getName() || '') };
+  });
+  const comparable = (i) => {
+    if (!i.coque) return false;
+    const ratio = [0, 1, 2].map((k) => i.boite.taille[k] / Math.max(1e-6, i.coque.taille[k]));
+    return ratio.every((r) => r > 0.35 && r < 2.6);
+  };
+  let translation = [0, 0, 0];
+  if (regle.global !== false) {
+    let poids = 0;
+    const somme = [0, 0, 0];
+    for (const i of infos) {
+      if (!comparable(i)) continue;
+      const d = [0, 1, 2].map((k) => i.coque.c[k] - i.boite.c[k]);
+      if (Math.hypot(...d) * 1000 > 80) continue;
+      const w = Math.max(1e-6, i.coque.aire);
+      for (let k = 0; k < 3; k++) somme[k] += d[k] * w;
+      poids += w;
+    }
+    if (poids > 0) translation = somme.map((v) => v / poids);
+  }
+  const faites = [];
+  const decaler = (i, d) => {
+    const { arr } = i.boite;
+    for (let n = 0; n < i.pos.getCount(); n++) for (let k = 0; k < 3; k++) arr[n * 3 + k] += d[k];
+    i.pos.setArray(arr);
+    for (let k = 0; k < 3; k++) i.boite.c[k] += d[k];
+  };
+  if (Math.hypot(...translation) * 1000 >= 1) {
+    for (const i of infos) decaler(i, translation);
+    faites.push({ portee: 'organe', applique_mm: translation.map((v) => +(v * 1000).toFixed(1)) });
+  }
+  const centreOrgane = [0, 0, 0];
+  for (const i of infos) for (let k = 0; k < 3; k++) centreOrgane[k] += i.boite.c[k];
+  for (let k = 0; k < 3; k++) centreOrgane[k] /= infos.length;
+  for (const i of infos) {
+    const specifique = (regle.pieces || []).find((r) => r.motif.test(i.nom));
+    const seuil = specifique ? specifique.seuil_mm : regle.seuil_mm;
+    if (!i.coque || !seuil) continue;
+    const d = [0, 1, 2].map((k) => i.coque.c[k] - i.boite.c[k]);
     const mm = Math.hypot(...d) * 1000;
-    if (mm < regle.seuil_mm) continue;
-    /* Repli vers le centre de l'organe, appliqué au déplacement. */
-    const vers = [0, 1, 2].map((k) => centreOrgane[k] - cible[k]);
-    const norme = Math.hypot(...vers) || 1;
-    const repli = (regle.repli_mm || 0) / 1000;
-    for (let k = 0; k < 3; k++) d[k] += (vers[k] / norme) * repli;
-    for (let i = 0; i < pos.getCount(); i++) {
-      for (let k = 0; k < 3; k++) arr[i * 3 + k] += d[k];
+    if (mm < seuil || mm > 60) continue;
+    if (!specifique && !comparable(i)) continue;
+    if (specifique?.repli_mm) {
+      const vers = [0, 1, 2].map((k) => centreOrgane[k] - i.coque.c[k]);
+      const norme = Math.hypot(...vers) || 1;
+      for (let k = 0; k < 3; k++) d[k] += (vers[k] / norme) * (specifique.repli_mm / 1000);
     }
-    pos.setArray(arr);
-    faites.push({ piece: nom, deplacement_mm: +mm.toFixed(1), applique_mm: d.map((v) => +(v * 1000).toFixed(1)) });
+    decaler(i, d);
+    faites.push({ piece: i.nom, deplacement_mm: +mm.toFixed(1), applique_mm: d.map((v) => +(v * 1000).toFixed(1)) });
   }
   return faites;
 }
