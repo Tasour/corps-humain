@@ -44,6 +44,32 @@ try {
   verifie(avant.octets === 0, 'un organe détaillé a été chargé avant activation (' + avant.octets + ' o)');
   verifie(!avant.actif, 'les détails sont actifs alors qu’aucune activation n’a eu lieu');
 
+  /* 1 bis. Chemin réel de l'utilisateur : isoler les organes par les cases de
+   * couches, sans passer par le preset. Avant correctif, rien ne se chargeait
+   * et l'on ne voyait que les coques d'origine, beiges et sans texture. */
+  await page.evaluate(() => {
+    const set = (layer, on) => {
+      const el = document.querySelector('#cp-couches input[data-layer="' + layer + '"]');
+      if (el) { el.checked = on; el.dispatchEvent(new Event('change', { bubbles: true })); }
+    };
+    for (const l of ['skin', 'muscles', 'skeleton', 'vessels', 'nerves', 'cosmetic']) set(l, false);
+    set('organs', true);
+  });
+  await page.waitForFunction(() => window.__corps?.details?.actif === true, null, { timeout: 120000 });
+  const textures = await page.evaluate(() => {
+    const g = window.__corps.maleModel.getObjectByName('organes-detailles');
+    let pieces = 0, carts = 0, decodees = 0;
+    g?.traverse((o) => {
+      if (!o.isMesh) return;
+      pieces++;
+      if (o.material?.map?.image) { carts++; if (o.material.map.image.width > 0) decodees++; }
+    });
+    return { pieces, carts, decodees };
+  });
+  verifie(textures.pieces >= 60, 'pièces détaillées insuffisantes via curseurs : ' + textures.pieces);
+  verifie(textures.carts >= 1, 'aucune carte de couleur appliquée aux pièces détaillées');
+  verifie(textures.decodees >= 1, 'carte présente mais image non décodée');
+
   /* 2. Activation implicite : le preset « Organes » charge les organes
    * détaillés sans passer par les Réglages (c'est le chemin naturel). */
   await page.evaluate(() => document.getElementById('cp-preset-organs')?.click());
@@ -132,7 +158,7 @@ try {
 
   mkdirSync(path.join('/tmp/opencode'), { recursive: true });
   await page.screenshot({ path: '/tmp/opencode/corps-organes-detailles.png' });
-  console.log(JSON.stringify({ avant, etat, selection, apres, erreurs: erreurs.slice(0, 3) }, null, 1));
+  console.log(JSON.stringify({ avant, textures, etat, selection, apres, erreurs: erreurs.slice(0, 3) }, null, 1));
 } finally {
   await navigateur.close();
   serveur.close();

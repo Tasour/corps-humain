@@ -717,6 +717,15 @@ export function initCorpsViewer() {
     const muscle = mats.get('muscles'); muscle.transparent = xray; muscle.opacity = xray ? 0.6 : 1; muscle.depthWrite = !xray;
     const hair = mats.get('hair'); hair.transparent = xray; hair.opacity = xray ? 0.55 : 1; hair.depthWrite = !xray;
     if (window.__corps) window.__corps.activeLayers = [...active];
+    /* Les organes détaillés suivent l'état réel des couches, pas seulement le
+     * preset. Dès que les organes sont exposés (peau masquée), on charge le
+     * maillage détaillé : sans cela, isoler les organes par les curseurs de
+     * couches n'affichait que les coques d'origine, beiges et sans texture.
+     * Le premier rendu reste intact : toutes les couches sont visibles au
+     * départ, donc la peau est présente et rien n'est chargé. */
+    if (active.has('organs') && !active.has('skin')) {
+      queueMicrotask(() => { if (detailAuto && !detailActif && !detailEnCours) activerDetails(); });
+    }
     document.getElementById('corps-info').textContent = t('meshesVisible', { n });
     need = true;
   };
@@ -1952,7 +1961,7 @@ export function initCorpsViewer() {
       setPreset(kind);
       /* Le preset « Organes » charge les organes détaillés : c'est ce qu'on
        * veut voir à ce moment-là, sans avoir à trouver le bouton Réglages. */
-      if (kind === 'organs') { if (detailActif) cadrerOrganes(); else activerDetails(); }
+      if (kind === 'organs') { detailAuto = true; if (detailActif) cadrerOrganes(); else activerDetails(); }
     });
   }
   document.getElementById('quality-retry')?.addEventListener('click', () => upgradeToMax());
@@ -1968,6 +1977,9 @@ export function initCorpsViewer() {
   let detailGroup = null;
   let detailActif = false;
   let detailEnCours = false;
+  /* false = l'utilisateur a désactivé les organes détaillés à la main : on ne
+   * les réactive pas tout seul au prochain apply(). */
+  let detailAuto = true;
   const detailCache = new Map();
   const detailMasques = new Map();
   const setDetailStatut = (texte, etat) => {
@@ -2064,7 +2076,13 @@ export function initCorpsViewer() {
         setDetailStatut(entree.organe + ' chargé (' + Math.round(octets / 1024) + ' Ko)', 'chargement');
         need = true; wake();
       }
-      setDetailStatut(manifeste.organes.length + ' organes détaillés · ' + (manifeste.totalKo / 1024).toFixed(1) + ' Mo', 'actif');
+      /* Preuve de texture : un GLB peut se charger sans que three applique
+       * sa carte (extension webp refusée, matériau écrasé). On le dit. */
+      let pieces = 0, texturees = 0;
+      detailGroup.traverse((o) => { if (!o.isMesh) return; pieces++; if (o.material?.map?.image) texturees++; });
+      if (pieces && texturees === 0) console.warn('[organes] aucune carte de couleur appliquée sur', pieces, 'pièces');
+      const note = pieces ? ' · textures ' + texturees + '/' + pieces : '';
+      setDetailStatut(manifeste.organes.length + ' organes détaillés · ' + (manifeste.totalKo / 1024).toFixed(1) + ' Mo' + note, 'actif');
       if (window.__corps) window.__corps.details = { actif: true, organes: manifeste.organes.map((o) => o.organe) };
       cadrerOrganes();
     } catch (error) {
@@ -2094,7 +2112,8 @@ export function initCorpsViewer() {
     pivotBody = 'item'; updatePivotIndicator();
     need = true; wake();
   }
-  function desactiverDetails() {
+  function desactiverDetails(manuel = true) {
+    if (manuel) detailAuto = false;
     detailActif = false;
     const bouton = document.getElementById('detail-toggle');
     if (bouton) bouton.setAttribute('aria-pressed', 'false');
@@ -2105,7 +2124,7 @@ export function initCorpsViewer() {
     need = true; wake();
   }
   document.getElementById('detail-toggle')?.addEventListener('click', () => {
-    if (detailActif) desactiverDetails(); else activerDetails();
+    if (detailActif) desactiverDetails(); else { detailAuto = true; activerDetails(); }
   });
   document.getElementById('zoom-in')?.addEventListener('click', () => zoomBy(1.35));
   document.getElementById('zoom-out')?.addEventListener('click', () => zoomBy(1 / 1.35));
