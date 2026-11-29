@@ -321,8 +321,51 @@
         info.textContent = t('modelError');
         console.error(error);
       }
+      /* Mise à jour automatique : un nouveau build (data-build) entre dans
+       * localStorage ; tout changement de stamp purge les caches, désinscrit
+       * l'ancien service worker et recharge une seule fois. Le cache ne peut
+       * donc plus jamais servir un ancien modèle. */
+      const BUILD_STAMP = document.documentElement.dataset.build || 'DEV';
+      const purgeEtRecharge = async (raison) => {
+        if (sessionStorage.getItem('corps-purge') === BUILD_STAMP) return;
+        sessionStorage.setItem('corps-purge', BUILD_STAMP);
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+          const regs = await navigator.serviceWorker?.getRegistrations().catch(() => []) || [];
+          await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+        } catch { /* stockage indisponible */ }
+        console.info('[corps] cache purgé :', raison);
+        location.reload();
+      };
+      try {
+        const ancien = localStorage.getItem('corps-build');
+        if (ancien && ancien !== BUILD_STAMP && BUILD_STAMP !== 'DEV') {
+          localStorage.setItem('corps-build', BUILD_STAMP);
+          purgeEtRecharge('build ' + ancien + ' → ' + BUILD_STAMP);
+        } else {
+          localStorage.setItem('corps-build', BUILD_STAMP);
+        }
+      } catch { /* mode privé */ }
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+          .then((reg) => {
+            reg.update().catch(() => {});
+            reg.addEventListener('updatefound', () => {
+              const frais = reg.installing;
+              frais?.addEventListener('statechange', () => {
+                if (frais.state === 'installed' && navigator.serviceWorker.controller) {
+                  purgeEtRecharge('nouveau service worker');
+                }
+              });
+            });
+          })
+          .catch(() => {});
+        let premierControle = true;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (premierControle) { premierControle = false; return; }
+          purgeEtRecharge('contrôleur remplacé');
+        });
       }
       const clearButton = document.getElementById('clear-cache');
       clearButton.addEventListener('click', async () => {

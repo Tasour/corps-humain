@@ -1948,7 +1948,12 @@ export function initCorpsViewer() {
     skin: 'cp-preset-skin', muscles: 'cp-preset-muscles',
     skeleton: 'cp-preset-skeleton', organs: 'cp-preset-organs', xray: 'cp-preset-xray',
   })) {
-    document.getElementById(id).addEventListener('click', () => setPreset(kind));
+    document.getElementById(id).addEventListener('click', () => {
+      setPreset(kind);
+      /* Le preset « Organes » charge les organes détaillés : c'est ce qu'on
+       * veut voir à ce moment-là, sans avoir à trouver le bouton Réglages. */
+      if (kind === 'organs' && !detailActif) activerDetails();
+    });
   }
   document.getElementById('quality-retry')?.addEventListener('click', () => upgradeToMax());
   /* ---- Organes détaillés (2026-11-29) ----

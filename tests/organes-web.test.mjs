@@ -44,11 +44,9 @@ try {
   verifie(avant.octets === 0, 'un organe détaillé a été chargé avant activation (' + avant.octets + ' o)');
   verifie(!avant.actif, 'les détails sont actifs alors qu’aucune activation n’a eu lieu');
 
-  /* 2. Activation : 7 organes, pièces visibles, coques masquées.
-   * Le bouton vit dans le panneau « Réglages », fermé par défaut. */
-  await page.click('button[data-panel="reglages"]');
-  await page.waitForSelector('#detail-toggle', { state: 'visible', timeout: 10000 });
-  await page.click('#detail-toggle');
+  /* 2. Activation implicite : le preset « Organes » charge les organes
+   * détaillés sans passer par les Réglages (c'est le chemin naturel). */
+  await page.evaluate(() => document.getElementById('cp-preset-organs')?.click());
   await page.waitForFunction(() => window.__corps?.details?.actif === true, null, { timeout: 120000 });
   const etat = await page.evaluate(() => {
     const g = window.__corps.maleModel.getObjectByName('organes-detailles');
@@ -113,6 +111,24 @@ try {
   });
   verifie(!apres.present, 'le groupe détaillé reste après désactivation');
   verifie(apres.masquees === 0, 'des coques restent masquées : ' + apres.masquees);
+
+  /* 5. Mise à jour automatique : un stamp local périmé déclenche la purge
+   * des caches et un rechargement unique, sans clic de l'utilisateur. */
+  let navigations = 0;
+  page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) navigations++; });
+  await page.evaluate(() => localStorage.setItem('corps-build', 'modele-ancien-2026-11-01'));
+  const avantReload = navigations;
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForFunction(() => window.__corps?.maleModel, null, { timeout: 90000 });
+  await page.waitForTimeout(2500);
+  const apresPurge = await page.evaluate(() => ({
+    stamp: localStorage.getItem('corps-build') || '',
+    caches: typeof caches !== 'undefined' ? null : null,
+  }));
+  const cachesRestantes = await page.evaluate(async () => (await caches.keys()).length);
+  verifie(navigations > avantReload + 1, 'aucun rechargement automatique après un stamp périmé (navigations : ' + navigations + ')');
+  verifie(apresPurge.stamp && apresPurge.stamp !== 'modele-ancien-2026-11-01', 'le stamp de build n’a pas été mis à jour');
+  verifie(cachesRestantes <= 1, 'caches non purgés : ' + cachesRestantes);
 
   mkdirSync(path.join('/tmp/opencode'), { recursive: true });
   await page.screenshot({ path: '/tmp/opencode/corps-organes-detailles.png' });
